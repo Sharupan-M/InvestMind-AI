@@ -1,0 +1,20 @@
+# --- Web API ---
+fastapi==0.165.2            # web framework: routes, validation, auto Swagger docs
+uvicorn[standard]==0.55.0   # server that runs the FastAPI app
+
+# --- Data validation & settings ---
+pydantic==2.14.4            # data shapes (schemas) with automatic validation
+pydantic-settings==2.16.4   # loads settings from .env into a typed object
+
+# --- Data processing ---
+pandas==3.1.2               # tables + financial ratio calculations
+
+# --- Database ---
+SQLAlchemy==2.1.10          # talks to SQLite using Python classes
+
+# --- AI ---
+google-genai==3.7.0         # official Google Gemini SDK
+
+# --- Testing ---
+pytest==9.2.0               # test runner
+httpx==0.29.0               # needed by FastAPI's TestClient

@@ -1,0 +1,41 @@
+# InvestMind AI
+
+AI-powered research for companies listed on the Colombo Stock Exchange (CSE).
+Three AI agents (a Bull Analyst, a Bear Analyst and a Judge) debate a company's
+financial performance using ratios calculated in Python, then produce a
+balanced, evidence-based research report.
+
+> Educational project. Not investment advice.
+
+**Status:** in development (backend foundation).
+
+## Tech stack
+
+- **Backend:** Python, FastAPI, Pydantic, Pandas, SQLAlchemy + SQLite
+- **AI:** Google Gemini API
+- **Frontend:** React, Vite, Tailwind CSS, Recharts (planned)
+- **Testing:** Pytest
+
+## Backend setup
+
+Requires Python 3.14.
+
+```bash
+# from the project root
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r backend/requirements.txt
+
+cd backend
+cp .env.example .env      # then fill in your values
+uvicorn app.main:app --reload
+```
+
+Open http://localhost:8000/docs for the API documentation.
+
+## Run tests
+
+```bash
+cd backend
+pytest
+```
