@@ -135,7 +135,7 @@ For an interim period, add three things to the period block:
 | `total_equity` | Statement of financial position | Equity attributable to equity holders of the parent |
 | `current_assets` | Statement of financial position | Total current assets |
 | `current_liabilities` | Statement of financial position | Total current liabilities |
-| `total_borrowings` | Statement of financial position / notes | Interest-bearing loans and borrowings, current + non-current |
+| `total_borrowings` | Statement of financial position / notes | All interest-bearing debt: loans and borrowings (current + non-current), short-term borrowings and bank overdrafts. Exclude lease liabilities. |
 
 ### Bank (COMB)
 

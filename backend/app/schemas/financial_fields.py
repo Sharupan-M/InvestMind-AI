@@ -59,7 +59,8 @@ STANDARD_FIELDS: dict[str, FieldDefinition] = {
     ),
     "total_borrowings": FieldDefinition(
         "Total borrowings",
-        "Interest-bearing loans and borrowings, current plus non-current. "
+        "All interest-bearing debt: loans and borrowings (current plus "
+        "non-current), short-term borrowings and bank overdrafts. "
         "Exclude lease liabilities unless the report combines them.",
     ),
     "eps": FieldDefinition(
