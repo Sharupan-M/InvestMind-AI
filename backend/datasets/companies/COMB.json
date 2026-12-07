@@ -6,7 +6,92 @@
   "industry_type": "bank",
   "overview": "",
   "currency": "LKR",
-  "unit": "LKR millions",
-  "data_status": "template",
-  "periods": []
+  "unit": "LKR thousands",
+  "data_status": "draft",
+  "periods": [
+    {
+      "label": "9M Sep 2024",
+      "period_end": "2024-09-30",
+      "period_type": "interim",
+      "months": 9,
+      "source": {
+        "document": "Commercial Bank of Ceylon PLC Interim Financial Statements, nine months ended 30 September 2025 (comparative column) (file 369_1762944976777.pdf)",
+        "url": null,
+        "pages": "6",
+        "published_date": null,
+        "collected_date": "2026-12-08",
+        "audited": false,
+        "notes": "Group income statement only: the report's balance sheet compares with 31 December 2024, not 30 September 2024. Group columns. net_profit = profit attributable to equity holders of the Bank. gross_loans = gross loans and advances to other customers (loan analysis note). total_capital_ratio = Group total capital ratio; the Bank-only ratio is reported separately."
+      },
+      "figures": {
+        "net_interest_income": 88978841,
+        "total_operating_income": 115718577,
+        "operating_expenses": 36492642,
+        "net_profit": 31071844,
+        "total_assets": null,
+        "total_liabilities": null,
+        "total_equity": null,
+        "gross_loans": null,
+        "customer_deposits": null,
+        "total_capital_ratio": null,
+        "eps": 22.63
+      }
+    },
+    {
+      "label": "9M Sep 2025",
+      "period_end": "2025-09-30",
+      "period_type": "interim",
+      "months": 9,
+      "source": {
+        "document": "Commercial Bank of Ceylon PLC Interim Financial Statements, nine months ended 30 September 2025 (file 369_1762944976777.pdf)",
+        "url": null,
+        "pages": "6, 10-11, 21, 27",
+        "published_date": null,
+        "collected_date": "2026-12-08",
+        "audited": false,
+        "notes": "Income statement figures from the 2026 report's comparative column, where total operating income was restated to 140,186,354 (originally 140,498,070). Group columns. net_profit = profit attributable to equity holders of the Bank. gross_loans = gross loans and advances to other customers (loan analysis note). total_capital_ratio = Group total capital ratio; the Bank-only ratio is reported separately."
+      },
+      "figures": {
+        "net_interest_income": 103483428,
+        "total_operating_income": 140186354,
+        "operating_expenses": 39411821,
+        "net_profit": 47352365,
+        "total_assets": 3232686149,
+        "total_liabilities": 2910245671,
+        "total_equity": 317199901,
+        "gross_loans": 1906993307,
+        "customer_deposits": 2588705595,
+        "total_capital_ratio": 16.79,
+        "eps": 29.05
+      }
+    },
+    {
+      "label": "9M Sep 2026",
+      "period_end": "2026-09-30",
+      "period_type": "interim",
+      "months": 9,
+      "source": {
+        "document": "Commercial Bank of Ceylon PLC Interim Financial Statements, nine months ended 30 September 2026 (file 369_1794482282493.pdf)",
+        "url": null,
+        "pages": "6, 10-11, 21, 27",
+        "published_date": null,
+        "collected_date": "2026-12-08",
+        "audited": false,
+        "notes": "Group columns. net_profit = profit attributable to equity holders of the Bank. gross_loans = gross loans and advances to other customers (loan analysis note). total_capital_ratio = Group total capital ratio; the Bank-only ratio is reported separately."
+      },
+      "figures": {
+        "net_interest_income": 121057265,
+        "total_operating_income": 160329561,
+        "operating_expenses": 47272475,
+        "net_profit": 51369570,
+        "total_assets": 3874945173,
+        "total_liabilities": 3496625209,
+        "total_equity": 371635799,
+        "gross_loans": 2433875992,
+        "customer_deposits": 3119003813,
+        "total_capital_ratio": 15.932,
+        "eps": 31.08
+      }
+    }
+  ]
 }
