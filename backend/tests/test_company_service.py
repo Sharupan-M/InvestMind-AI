@@ -90,3 +90,14 @@ def test_real_dataset_files_are_valid():
     """Guards your real data entry: fails if any company file is broken."""
     tickers = {c.ticker for c in list_companies()}
     assert {"DIAL", "CARG", "JKH", "HAYL", "COMB"} <= tickers
+
+
+def test_interim_period_must_have_valid_months():
+    with pytest.raises(ValidationError, match="3, 6 or 9"):
+        make_company([make_period("4M", date(2025, 7, 31), period_type="interim",
+                                  months=4, revenue=1)])
+
+
+def test_annual_period_must_be_twelve_months():
+    with pytest.raises(ValidationError, match="months = 12"):
+        make_company([make_period("FY", date(2025, 3, 31), months=9, revenue=1)])

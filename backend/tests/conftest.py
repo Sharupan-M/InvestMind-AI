@@ -14,8 +14,10 @@ from app.schemas.company import Company
 TEST_SOURCE = {"document": "Test fixture (not real data)", "collected_date": "2026-12-07"}
 
 
-def make_period(label: str, period_end: date, **figures) -> dict:
-    return {"label": label, "period_end": period_end, "source": TEST_SOURCE,
+def make_period(label: str, period_end: date, *, period_type: str = "annual",
+                months: int = 12, audited: bool | None = None, **figures) -> dict:
+    return {"label": label, "period_end": period_end, "period_type": period_type,
+            "months": months, "source": {**TEST_SOURCE, "audited": audited},
             "figures": figures}
 
 

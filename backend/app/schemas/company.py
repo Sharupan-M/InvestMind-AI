@@ -34,17 +34,39 @@ class SourceReference(BaseModel):
     pages: str | None = Field(default=None, examples=["212-215"])
     published_date: date | None = None
     collected_date: date
+    # Annual reports are audited; interim (quarterly) reports usually are not.
+    audited: bool | None = None
 
 
 class FinancialPeriod(BaseModel):
-    """One reporting period (for the MVP: one financial year)."""
+    """One reporting period: a full financial year or an interim period.
 
-    label: str = Field(min_length=1, examples=["FY2024/25"])
+    Interim example: the 9 months ended 30 September 2026 is
+    period_type "interim", months 9, period_end 2026-09-30.
+    """
+
+    label: str = Field(min_length=1, examples=["FY2024/25", "9M Sep 2026"])
     period_end: date
-    period_type: Literal["annual"] = "annual"
+    period_type: Literal["annual", "interim"] = "annual"
+    # How many months the income statement figures cover.
+    months: int = 12
     source: SourceReference
     # Figure name -> value. Use null for a figure you could not find.
     figures: dict[str, float | None]
+
+    @model_validator(mode="after")
+    def check_months(self) -> "FinancialPeriod":
+        if self.period_type == "annual" and self.months != 12:
+            raise ValueError(f"{self.label}: an annual period must have months = 12")
+        if self.period_type == "interim" and self.months not in (3, 6, 9):
+            raise ValueError(f"{self.label}: an interim period must have months = 3, 6 or 9")
+        return self
+
+    @property
+    def comparison_group(self) -> str:
+        """Periods can only be compared with others in the same group,
+        e.g. "interim-9" with "interim-9", never with "annual-12"."""
+        return f"{self.period_type}-{self.months}"
 
 
 class Company(BaseModel):

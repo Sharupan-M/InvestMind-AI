@@ -141,3 +141,47 @@ def test_bank_has_no_standard_only_ratios(bank_company):
     a = calculate_metrics(bank_company)
     assert a.get_metric("current_ratio@FY2024") is None
     assert a.get_metric("debt_to_equity@FY2024") is None
+
+
+# --- Interim (quarterly) periods -----------------------------------------------
+
+def nine_months(label, year, **figures):
+    return make_period(label, date(year, 9, 30), period_type="interim", months=9,
+                       audited=False, **figures)
+
+
+def test_interim_growth_compares_same_period_a_year_earlier():
+    company = make_company([
+        nine_months("9M Sep 2024", 2024, revenue=800),
+        nine_months("9M Sep 2025", 2025, revenue=900),
+        nine_months("9M Sep 2026", 2026, revenue=1080),
+    ])
+    a = calculate_metrics(company)
+    assert status(a, "revenue_growth@9M Sep 2024") == "missing_data"
+    assert value(a, "revenue_growth@9M Sep 2025") == 12.5    # 800 → 900
+    assert value(a, "revenue_growth@9M Sep 2026") == 20.0    # 900 → 1080
+
+
+def test_annual_and_interim_periods_are_never_compared():
+    company = make_company([
+        make_period("FY2025", date(2025, 12, 31), revenue=1200),
+        nine_months("9M Sep 2025", 2025, revenue=900),
+        nine_months("9M Sep 2026", 2026, revenue=990),
+    ])
+    a = calculate_metrics(company)
+    # 9M Sep 2026 is compared with 9M Sep 2025, not with the full year FY2025.
+    assert value(a, "revenue_growth@9M Sep 2026") == 10.0
+    assert status(a, "revenue_growth@FY2025") == "missing_data"
+
+
+def test_interim_roe_is_flagged_as_not_annualised():
+    company = make_company([
+        nine_months("9M Sep 2026", 2026, net_profit=90, total_equity=600, revenue=900),
+    ])
+    a = calculate_metrics(company)
+    roe = a.get_metric("roe@9M Sep 2026")
+    assert roe.value == 15.0                                  # 90 / 600 × 100
+    assert "not annualised" in roe.note
+    # A margin compares two part-year amounts, so it needs no warning.
+    assert a.get_metric("net_profit_margin@9M Sep 2026").note is None
+    assert any("unaudited" in n for n in a.missing_information)

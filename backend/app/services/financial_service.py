@@ -10,7 +10,9 @@ How it works:
 1. build_figures_table() puts the figures into a Pandas DataFrame:
    one row per period (oldest first), one column per figure.
 2. Ratios are column-by-column divisions, e.g. net_profit / revenue.
-3. Growth compares each row with the row before it (.shift(1)).
+3. Growth compares each period with the previous period of the SAME
+   length (9 months with 9 months, full year with full year), using
+   groupby(...).shift(1).
 4. Every value becomes a MetricResult with a status and, if needed, a note.
 """
 
@@ -31,6 +33,9 @@ class RatioDefinition:
     denominator: str
     unit: MetricUnit  # "percent" values are multiplied by 100
     formula: str
+    # True when a part-year profit is divided by a balance-sheet amount
+    # (ROE, ROA). For interim periods such a ratio is not a yearly return.
+    profit_over_balance: bool = False
 
 
 @dataclass(frozen=True)
@@ -44,9 +49,11 @@ STANDARD_RATIOS = [
     RatioDefinition("net_profit_margin", "Net profit margin", "net_profit", "revenue",
                     "percent", "net_profit ÷ revenue × 100"),
     RatioDefinition("roe", "Return on equity", "net_profit", "total_equity",
-                    "percent", "net_profit ÷ closing shareholders' equity × 100"),
+                    "percent", "net_profit ÷ closing shareholders' equity × 100",
+                    profit_over_balance=True),
     RatioDefinition("roa", "Return on assets", "net_profit", "total_assets",
-                    "percent", "net_profit ÷ closing total assets × 100"),
+                    "percent", "net_profit ÷ closing total assets × 100",
+                    profit_over_balance=True),
     RatioDefinition("debt_to_equity", "Debt to equity", "total_borrowings", "total_equity",
                     "ratio", "total_borrowings ÷ shareholders' equity"),
     RatioDefinition("current_ratio", "Current ratio", "current_assets", "current_liabilities",
@@ -64,9 +71,11 @@ STANDARD_GROWTH = [
 # the current ratio would be misleading.
 BANK_RATIOS = [
     RatioDefinition("roe", "Return on equity", "net_profit", "total_equity",
-                    "percent", "net_profit ÷ closing shareholders' equity × 100"),
+                    "percent", "net_profit ÷ closing shareholders' equity × 100",
+                    profit_over_balance=True),
     RatioDefinition("roa", "Return on assets", "net_profit", "total_assets",
-                    "percent", "net_profit ÷ closing total assets × 100"),
+                    "percent", "net_profit ÷ closing total assets × 100",
+                    profit_over_balance=True),
     RatioDefinition("cost_to_income", "Cost to income", "operating_expenses",
                     "total_operating_income", "percent",
                     "operating_expenses ÷ total_operating_income × 100"),
@@ -112,8 +121,14 @@ def calculate_metrics(company: Company) -> FinancialAnalysis:
     """Calculate every metric for a company. This is the main entry point."""
     table = build_figures_table(company)
     periods = sorted(company.periods, key=lambda p: p.period_end)
-    period_ends = pd.Series(
-        pd.to_datetime([p.period_end for p in periods]), index=table.index
+    # Facts about each period (not figures), in the same row order as table.
+    period_info = pd.DataFrame(
+        {
+            "period_end": pd.to_datetime([p.period_end for p in periods]),
+            "group": [p.comparison_group for p in periods],
+            "months": [p.months for p in periods],
+        },
+        index=table.index,
     )
 
     if company.industry_type == "bank":
@@ -123,8 +138,8 @@ def calculate_metrics(company: Company) -> FinancialAnalysis:
 
     metrics = (
         _reported_figures(table, company)
-        + _ratios(table, ratio_defs)
-        + _growth(table, period_ends, growth_defs)
+        + _ratios(table, period_info, ratio_defs)
+        + _growth(table, period_info, growth_defs)
     )
 
     return FinancialAnalysis(
@@ -134,7 +149,8 @@ def calculate_metrics(company: Company) -> FinancialAnalysis:
         amount_unit=company.unit,
         data_status=company.data_status,
         periods=[
-            PeriodInfo(label=p.label, period_end=p.period_end, source=p.source)
+            PeriodInfo(label=p.label, period_end=p.period_end,
+                       period_type=p.period_type, months=p.months, source=p.source)
             for p in periods
         ],
         metrics=metrics,
@@ -162,7 +178,11 @@ def _reported_figures(table: pd.DataFrame, company: Company) -> list[MetricResul
     return results
 
 
-def _ratios(table: pd.DataFrame, definitions: list[RatioDefinition]) -> list[MetricResult]:
+def _ratios(
+    table: pd.DataFrame,
+    period_info: pd.DataFrame,
+    definitions: list[RatioDefinition],
+) -> list[MetricResult]:
     results = []
     for d in definitions:
         numerators = table[d.numerator]
@@ -185,6 +205,9 @@ def _ratios(table: pd.DataFrame, definitions: list[RatioDefinition]) -> list[Met
                 note = f"{d.denominator} is zero or negative"
             else:
                 value = round(float(values[period]), 2)
+                months = period_info.at[period, "months"]
+                if d.profit_over_balance and months < 12:
+                    note = f"Based on {months} months of profit; not annualised"
 
             results.append(MetricResult(
                 id=f"{d.key}@{period}", key=d.key, label=d.label, period=period,
@@ -195,25 +218,31 @@ def _ratios(table: pd.DataFrame, definitions: list[RatioDefinition]) -> list[Met
 
 def _growth(
     table: pd.DataFrame,
-    period_ends: pd.Series,
+    period_info: pd.DataFrame,
     definitions: list[GrowthDefinition],
 ) -> list[MetricResult]:
-    days_since_previous = period_ends.diff().dt.days  # NaN for the first period
+    # groupby splits the periods into same-length groups ("interim-9",
+    # "annual-12", ...). shift(1) and diff() then work inside each group, so
+    # each period is only ever compared with the previous same-length period.
+    groups = period_info["group"]
+    days_since_previous = period_info["period_end"].groupby(groups).diff().dt.days
+    has_previous = groups.groupby(groups).cumcount() > 0  # False for the first in a group
+
     results = []
     for d in definitions:
         current = table[d.field]
-        previous = current.shift(1)  # each row now sees the row before it
+        previous = current.groupby(groups).shift(1)
         growth = (current - previous) / previous * 100
 
-        for i, period in enumerate(table.index):
+        for period in table.index:
             value, status, note = None, "calculated", None
 
-            if i == 0:
-                status, note = "missing_data", "No earlier period to compare with"
+            if not has_previous[period]:
+                status, note = "missing_data", "No earlier comparable period"
             elif pd.isna(current[period]) or pd.isna(previous[period]):
                 status, note = "missing_data", f"Missing {d.field} for this or the previous period"
             elif days_since_previous[period] not in CONSECUTIVE_YEAR_DAYS:
-                status, note = "not_meaningful", "Previous period is not the year before"
+                status, note = "not_meaningful", "Comparable period is not one year earlier"
             elif previous[period] <= 0:
                 status = "not_meaningful"
                 note = f"Previous {d.field} is zero or negative, so % growth is misleading"
@@ -223,7 +252,7 @@ def _growth(
             results.append(MetricResult(
                 id=f"{d.key}@{period}", key=d.key, label=d.label, period=period,
                 value=value, unit="percent", status=status,
-                formula=f"({d.field} this year − last year) ÷ last year × 100",
+                formula=f"({d.field} − same period a year earlier) ÷ year earlier × 100",
                 note=note,
             ))
     return results
@@ -244,6 +273,15 @@ def _missing_information(company: Company, table: pd.DataFrame) -> list[str]:
         )
     if not company.overview.strip():
         notes.append("Company overview has not been written.")
+
+    for p in company.periods:
+        if p.period_type == "interim":
+            notes.append(
+                f"{p.label} covers {p.months} months only; ROE and ROA for it "
+                f"are not annualised."
+            )
+        if p.source.audited is False:
+            notes.append(f"{p.label} figures are unaudited.")
 
     labels = fields_for(company.industry_type)
     for period in table.index:

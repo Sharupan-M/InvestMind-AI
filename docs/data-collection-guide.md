@@ -87,6 +87,40 @@ Replace each `null` with the number from the report. Add one block inside
 - Use the **restated** comparative figure if a later report corrected an
   earlier year, and mention it in `pages`, e.g. `"98 (restated in AR 2024)"`.
 
+## 2b. Interim (quarterly) reports
+
+The MVP uses the latest **interim reports**: smaller, newer, but unaudited.
+Each one shows the current period next to the same period a year earlier,
+so two reports give three income-statement periods.
+
+For an interim period, add three things to the period block:
+
+```json
+{
+  "label": "9M Sep 2026",
+  "period_end": "2026-09-30",
+  "period_type": "interim",
+  "months": 9,
+  "source": {
+    "document": "Interim Financial Statements, nine months ended 30 September 2026",
+    "pages": "3-4",
+    "audited": false,
+    "collected_date": "2026-12-08"
+  },
+  "figures": { "...": null }
+}
+```
+
+- **`months`**: how many months the income statement covers (3, 6 or 9).
+- **Labels**: `6M Sep 2026`, `9M Sep 2026`, and so on.
+- **Balance sheet figures** for the oldest period are often not in the
+  reports (interim reports compare against the last year-end instead).
+  Leave them `null`.
+- Use the **cumulative** columns ("6 months to", "9 months to"), not the
+  "3 months" / "quarter" columns.
+- Growth is only calculated between periods of the same length, and ROE/ROA
+  for part-year periods are marked "not annualised".
+
 ## 3. Which line is which
 
 ### Standard companies (DIAL, CARG, JKH, HAYL)

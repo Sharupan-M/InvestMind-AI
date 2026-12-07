@@ -37,6 +37,8 @@ class MetricResult(BaseModel):
 class PeriodInfo(BaseModel):
     label: str
     period_end: date
+    period_type: Literal["annual", "interim"]
+    months: int
     source: SourceReference
 
 
