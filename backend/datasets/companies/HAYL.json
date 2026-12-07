@@ -6,7 +6,112 @@
   "industry_type": "standard",
   "overview": "",
   "currency": "LKR",
-  "unit": "LKR millions",
-  "data_status": "template",
-  "periods": []
+  "unit": "LKR thousands",
+  "data_status": "draft",
+  "periods": [
+    {
+      "label": "6M Sep 2024",
+      "period_end": "2024-09-30",
+      "period_type": "interim",
+      "months": 6,
+      "source": {
+        "document": "Hayleys PLC Interim Report, six months ended 30 September 2025 (comparative columns) (file 505_1763033631888.pdf)",
+        "url": null,
+        "pages": "2 and 6",
+        "published_date": null,
+        "collected_date": "2026-12-08",
+        "audited": false,
+        "notes": "Consolidated. As originally reported (not restated for later discontinued operations). net_profit = profit attributable to owners of the parent, including discontinued operations. total_borrowings = non-current interest bearing borrowings 60,470,119 + current portion of long term borrowings 25,147,005 + short-term interest bearing borrowings 99,721,857."
+      },
+      "figures": {
+        "revenue": 236146937,
+        "net_profit": 3172038,
+        "total_assets": 474618345,
+        "total_liabilities": 342743206,
+        "total_equity": 83600576,
+        "current_assets": 280219463,
+        "current_liabilities": 245751930,
+        "total_borrowings": 185338981,
+        "eps": 4.23
+      }
+    },
+    {
+      "label": "6M Sep 2025",
+      "period_end": "2025-09-30",
+      "period_type": "interim",
+      "months": 6,
+      "source": {
+        "document": "Hayleys PLC Interim Report, six months ended 30 September 2026 (comparative columns) (file 505_1794568769850.27 - CSE.pdf)",
+        "url": null,
+        "pages": "2 and 6",
+        "published_date": null,
+        "collected_date": "2026-12-08",
+        "audited": false,
+        "notes": "Consolidated. Restated figures from the 2026 report (the 2025 report showed revenue 269,526,097 and EPS 5.20 before discontinued operations were reclassified). net_profit = profit attributable to owners of the parent, including discontinued operations. total_borrowings = non-current interest bearing borrowings 78,415,400 + current portion of long term borrowings 33,032,108 + short-term interest bearing borrowings 129,853,514."
+      },
+      "figures": {
+        "revenue": 268958768,
+        "net_profit": 3898042,
+        "total_assets": 559554397,
+        "total_liabilities": 406455551,
+        "total_equity": 98749846,
+        "current_assets": 329530450,
+        "current_liabilities": 284423332,
+        "total_borrowings": 241301022,
+        "eps": 5.19
+      }
+    },
+    {
+      "label": "FY2025/26",
+      "period_end": "2026-03-31",
+      "period_type": "annual",
+      "months": 12,
+      "source": {
+        "document": "Hayleys PLC Interim Report, six months ended 30 September 2026 (audited year ended 31.03.26 column) (file 505_1794568769850.27 - CSE.pdf)",
+        "url": null,
+        "pages": "2 and 6",
+        "published_date": null,
+        "collected_date": "2026-12-08",
+        "audited": true,
+        "notes": "Consolidated, audited full-year column shown in the interim report. net_profit = profit attributable to owners of the parent, including discontinued operations. total_borrowings = non-current interest bearing borrowings 92,945,548 + current portion of long term borrowings 43,850,354 + short-term interest bearing borrowings 152,860,811."
+      },
+      "figures": {
+        "revenue": 585021102,
+        "net_profit": 14051822,
+        "total_assets": 645823764,
+        "total_liabilities": 475323018,
+        "total_equity": 113214639,
+        "current_assets": 394124896,
+        "current_liabilities": 331892894,
+        "total_borrowings": 289656713,
+        "eps": 18.71
+      }
+    },
+    {
+      "label": "6M Sep 2026",
+      "period_end": "2026-09-30",
+      "period_type": "interim",
+      "months": 6,
+      "source": {
+        "document": "Hayleys PLC Interim Report, six months ended 30 September 2026 (file 505_1794568769850.27 - CSE.pdf)",
+        "url": null,
+        "pages": "2 and 6",
+        "published_date": null,
+        "collected_date": "2026-12-08",
+        "audited": false,
+        "notes": "Consolidated. net_profit = profit attributable to owners of the parent, including discontinued operations. total_borrowings = non-current interest bearing borrowings 96,019,543 + current portion of long term borrowings 48,372,015 + short-term interest bearing borrowings 190,049,372."
+      },
+      "figures": {
+        "revenue": 358012650,
+        "net_profit": 7528078,
+        "total_assets": 730601238,
+        "total_liabilities": 546921625,
+        "total_equity": 121724796,
+        "current_assets": 437210912,
+        "current_liabilities": 393191021,
+        "total_borrowings": 334440930,
+        "eps": 9.55
+      }
+    }
+  ]
 }
