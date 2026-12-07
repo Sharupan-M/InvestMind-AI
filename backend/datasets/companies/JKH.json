@@ -1,0 +1,91 @@
+{
+  "ticker": "JKH",
+  "cse_symbol": "JKH.N0000",
+  "name": "John Keells Holdings PLC",
+  "sector": "Diversified holdings",
+  "industry_type": "standard",
+  "overview": "",
+  "currency": "LKR",
+  "unit": "LKR thousands",
+  "data_status": "draft",
+  "periods": [
+    {
+      "label": "6M Sep 2024",
+      "period_end": "2024-09-30",
+      "period_type": "interim",
+      "months": 6,
+      "source": {
+        "document": "John Keells Holdings PLC Interim Condensed Financial Statements, six months ended 30 September 2025 (comparative column) (file 508_1762248832920.pdf)",
+        "url": null,
+        "pages": "9 (printed page 7)",
+        "published_date": null,
+        "collected_date": "2026-12-08",
+        "audited": false,
+        "notes": "Consolidated, six months column. Revenue = total revenue (contracts with customers + insurance contracts). Income statement figures only: the report's balance sheet compares with 31 March 2025, not 30 September 2024."
+      },
+      "figures": {
+        "revenue": 146614439,
+        "net_profit": 499685,
+        "total_assets": null,
+        "total_liabilities": null,
+        "total_equity": null,
+        "current_assets": null,
+        "current_liabilities": null,
+        "total_borrowings": null,
+        "eps": 0.03
+      }
+    },
+    {
+      "label": "6M Sep 2025",
+      "period_end": "2025-09-30",
+      "period_type": "interim",
+      "months": 6,
+      "source": {
+        "document": "John Keells Holdings PLC Interim Condensed Financial Statements, six months ended 30 September 2025 (file 508_1762248832920.pdf)",
+        "url": null,
+        "pages": "9 and 11 (printed pages 7 and 9)",
+        "published_date": null,
+        "collected_date": "2026-12-08",
+        "audited": false,
+        "notes": "Consolidated, six months column. Revenue = total revenue (contracts with customers + insurance contracts). total_borrowings = non-current interest-bearing loans 120,681,887 + current interest-bearing loans 23,269,878 + short term borrowings 45,775,230 + bank overdrafts 43,385,670; lease liabilities excluded. total_liabilities = non-current 268,985,056 + current 198,332,741."
+      },
+      "figures": {
+        "revenue": 258908422,
+        "net_profit": 849111,
+        "total_assets": 889714094,
+        "total_liabilities": 467317797,
+        "total_equity": 400627009,
+        "current_assets": 215914355,
+        "current_liabilities": 198332741,
+        "total_borrowings": 233112665,
+        "eps": 0.05
+      }
+    },
+    {
+      "label": "6M Sep 2026",
+      "period_end": "2026-09-30",
+      "period_type": "interim",
+      "months": 6,
+      "source": {
+        "document": "John Keells Holdings PLC Interim Condensed Financial Statements, six months ended 30 September 2026 (file 508_1793696900421.pdf)",
+        "url": null,
+        "pages": "9 and 11 (printed pages 7 and 9)",
+        "published_date": null,
+        "collected_date": "2026-12-08",
+        "audited": false,
+        "notes": "Consolidated, six months column. Revenue = total revenue (contracts with customers + insurance contracts). total_borrowings = non-current interest-bearing loans 102,403,658 + current interest-bearing loans 22,670,208 + short term borrowings 58,495,872 + bank overdrafts 61,122,619; lease liabilities excluded. total_liabilities = non-current 272,662,058 + current 227,203,751."
+      },
+      "figures": {
+        "revenue": 283736159,
+        "net_profit": 5232529,
+        "total_assets": 943358863,
+        "total_liabilities": 499865809,
+        "total_equity": 418629778,
+        "current_assets": 237372342,
+        "current_liabilities": 227203751,
+        "total_borrowings": 244692357,
+        "eps": 0.3
+      }
+    }
+  ]
+}
