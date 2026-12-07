@@ -6,7 +6,86 @@
   "industry_type": "standard",
   "overview": "",
   "currency": "LKR",
-  "unit": "LKR millions",
-  "data_status": "template",
-  "periods": []
+  "unit": "LKR thousands",
+  "data_status": "draft",
+  "periods": [
+    {
+      "label": "6M Sep 2024",
+      "period_end": "2024-09-30",
+      "period_type": "interim",
+      "months": 6,
+      "source": {
+        "document": "Cargills (Ceylon) PLC Condensed Interim Financial Statements, six months ended 30 September 2025 (comparative column) (file 457_1762162438671 (1).pdf)",
+        "url": null,
+        "pages": "4",
+        "published_date": null,
+        "collected_date": "2026-12-08",
+        "audited": false,
+        "notes": "Group columns, six months. net_profit = profit attributable to equity shareholders of the parent. Income statement figures only: the report's balance sheet compares with 31 March 2025, not 30 September 2024."
+      },
+      "figures": {
+        "revenue": 120445228,
+        "net_profit": 3573631,
+        "total_assets": null,
+        "total_liabilities": null,
+        "total_equity": null,
+        "current_assets": null,
+        "current_liabilities": null,
+        "total_borrowings": null,
+        "eps": 13.87
+      }
+    },
+    {
+      "label": "6M Sep 2025",
+      "period_end": "2025-09-30",
+      "period_type": "interim",
+      "months": 6,
+      "source": {
+        "document": "Cargills (Ceylon) PLC Condensed Interim Financial Statements, six months ended 30 September 2025 (file 457_1762162438671 (1).pdf)",
+        "url": null,
+        "pages": "4 and 6",
+        "published_date": null,
+        "collected_date": "2026-12-08",
+        "audited": false,
+        "notes": "Group columns, six months. net_profit = profit attributable to equity shareholders of the parent. total_borrowings = non-current interest bearing loans and borrowings 50,569 + current 24,663,729; lease liabilities excluded."
+      },
+      "figures": {
+        "revenue": 132332067,
+        "net_profit": 5057858,
+        "total_assets": 136016977,
+        "total_liabilities": 94722897,
+        "total_equity": 37385352,
+        "current_assets": 49139601,
+        "current_liabilities": 68569743,
+        "total_borrowings": 24714298,
+        "eps": 19.63
+      }
+    },
+    {
+      "label": "6M Sep 2026",
+      "period_end": "2026-09-30",
+      "period_type": "interim",
+      "months": 6,
+      "source": {
+        "document": "Cargills (Ceylon) PLC Condensed Interim Financial Statements, six months ended 30 September 2026 (file 457_1793873347651.pdf)",
+        "url": null,
+        "pages": "4 and 6",
+        "published_date": null,
+        "collected_date": "2026-12-08",
+        "audited": false,
+        "notes": "Group columns, six months. net_profit = profit attributable to equity shareholders of the parent. total_borrowings = current interest-bearing loans and borrowings 25,111,659 (no non-current borrowings line); lease liabilities excluded. total_liabilities = non-current 29,086,307 + current 72,137,282."
+      },
+      "figures": {
+        "revenue": 152422551,
+        "net_profit": 5598073,
+        "total_assets": 148935986,
+        "total_liabilities": 101223589,
+        "total_equity": 43538621,
+        "current_assets": 53240769,
+        "current_liabilities": 72137282,
+        "total_borrowings": 25111659,
+        "eps": 21.73
+      }
+    }
+  ]
 }
