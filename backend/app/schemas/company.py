@@ -36,6 +36,8 @@ class SourceReference(BaseModel):
     collected_date: date
     # Annual reports are audited; interim (quarterly) reports usually are not.
     audited: bool | None = None
+    # How any figure was read, e.g. when two printed lines had to be added up.
+    notes: str | None = None
 
 
 class FinancialPeriod(BaseModel):

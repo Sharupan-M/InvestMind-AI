@@ -6,7 +6,86 @@
   "industry_type": "standard",
   "overview": "",
   "currency": "LKR",
-  "unit": "LKR millions",
-  "data_status": "template",
-  "periods": []
+  "unit": "LKR thousands",
+  "data_status": "draft",
+  "periods": [
+    {
+      "label": "9M Sep 2024",
+      "period_end": "2024-09-30",
+      "period_type": "interim",
+      "months": 9,
+      "source": {
+        "document": "Dialog Axiata PLC Condensed Consolidated Interim Financial Statements, nine months ended 30 September 2025 (comparative column; file 389_1763080415996.pdf)",
+        "url": null,
+        "pages": "4 (printed page 3)",
+        "published_date": null,
+        "collected_date": "2026-12-08",
+        "audited": false,
+        "notes": "Group column. Income statement figures only: the report's balance sheet compares with 31 December 2024, not 30 September 2024."
+      },
+      "figures": {
+        "revenue": 125375175,
+        "net_profit": 5690125,
+        "total_assets": null,
+        "total_liabilities": null,
+        "total_equity": null,
+        "current_assets": null,
+        "current_liabilities": null,
+        "total_borrowings": null,
+        "eps": 0.66
+      }
+    },
+    {
+      "label": "9M Sep 2025",
+      "period_end": "2025-09-30",
+      "period_type": "interim",
+      "months": 9,
+      "source": {
+        "document": "Dialog Axiata PLC Condensed Consolidated Interim Financial Statements, nine months ended 30 September 2025 (file 389_1763080415996.pdf)",
+        "url": null,
+        "pages": "3-4 (printed pages 2-3)",
+        "published_date": null,
+        "collected_date": "2026-12-08",
+        "audited": false,
+        "notes": "Group column. total_equity = stated capital 39,905,563 + reserves 44,118,381 (equals total equity 83,926,001 minus non-controlling interest -97,943). total_borrowings = non-current borrowings 13,885,736 + current borrowings 63,057,875; lease liabilities excluded."
+      },
+      "figures": {
+        "revenue": 133109430,
+        "net_profit": 14891254,
+        "total_assets": 273650634,
+        "total_liabilities": 189724633,
+        "total_equity": 84023944,
+        "current_assets": 65561577,
+        "current_liabilities": 151213501,
+        "total_borrowings": 76943611,
+        "eps": 1.62
+      }
+    },
+    {
+      "label": "9M Sep 2026",
+      "period_end": "2026-09-30",
+      "period_type": "interim",
+      "months": 9,
+      "source": {
+        "document": "Dialog Axiata PLC Condensed Consolidated Interim Financial Statements, nine months ended 30 September 2026 (file 389_1794357715420.pdf)",
+        "url": null,
+        "pages": "3-4 (printed pages 2-3)",
+        "published_date": null,
+        "collected_date": "2026-12-08",
+        "audited": false,
+        "notes": "Group column. total_equity = stated capital 39,905,563 + reserves 51,962,384 (equals total equity 91,876,447 minus non-controlling interest 8,500). total_borrowings = non-current borrowings 16,800,000 + current borrowings 47,311,601; lease liabilities excluded."
+      },
+      "figures": {
+        "revenue": 144051762,
+        "net_profit": 28543426,
+        "total_assets": 287172627,
+        "total_liabilities": 195296180,
+        "total_equity": 91867947,
+        "current_assets": 71612003,
+        "current_liabilities": 142296337,
+        "total_borrowings": 64111601,
+        "eps": 3.10
+      }
+    }
+  ]
 }
