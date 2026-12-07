@@ -1,0 +1,12 @@
+{
+  "ticker": "COMB",
+  "cse_symbol": "COMB.N0000",
+  "name": "Commercial Bank of Ceylon PLC",
+  "sector": "Banking",
+  "industry_type": "bank",
+  "overview": "",
+  "currency": "LKR",
+  "unit": "LKR millions",
+  "data_status": "template",
+  "periods": []
+}

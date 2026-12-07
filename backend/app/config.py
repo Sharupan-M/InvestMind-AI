@@ -34,6 +34,9 @@ class Settings(BaseSettings):
 
     database_url: str = f"sqlite:///{BACKEND_DIR / 'investmind.db'}"
 
+    # Folder holding one JSON file per company (DIAL.json, COMB.json, ...).
+    companies_dir: Path = BACKEND_DIR / "datasets" / "companies"
+
     # The React dev server address, allowed through CORS.
     frontend_origin: str = "http://localhost:5173"
 
