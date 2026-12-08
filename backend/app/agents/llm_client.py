@@ -1,0 +1,164 @@
+"""
+The one place in the app that talks to Google Gemini.
+
+All three agents (Bull, Bear, Judge) call `generate_structured()`. It sends
+a prompt and asks Gemini to answer as JSON matching a Pydantic model, then
+validates the answer. The agents therefore always get a proper Python
+object back, never free text they would have to parse.
+
+Errors are turned into three clear exception types so the rest of the app
+can react to each:
+    LLMNotConfiguredError -> API key or model missing from .env
+    LLMRequestError       -> Gemini could not be reached or refused (after retries)
+    LLMResponseError      -> Gemini answered, but not in the requested shape
+"""
+
+from typing import TypeVar
+
+from google import genai
+from google.genai import errors, types
+from pydantic import BaseModel, ValidationError
+
+from app.config import settings
+
+# "T" stands for "whichever Pydantic model the caller asks for". It lets
+# generate_structured(response_model=BullCase) return a BullCase.
+T = TypeVar("T", bound=BaseModel)
+
+# Retry on rate limits (429) and temporary server problems (5xx), not on
+# mistakes in our own request (other 4xx), which would fail again anyway.
+RETRYABLE_STATUS_CODES = [408, 429, 500, 502, 503, 504]
+
+# When the main model still fails with one of these after its retries, the
+# fallback model is tried: overloaded (429/5xx) or retired (404) models.
+FALLBACK_STATUS_CODES = {404, *RETRYABLE_STATUS_CODES}
+
+
+class LLMError(Exception):
+    """Base class for every Gemini-related problem."""
+
+
+class LLMNotConfiguredError(LLMError):
+    """The API key or model name is missing."""
+
+
+class LLMRequestError(LLMError):
+    """The request failed: network problem, bad key, rate limit, outage."""
+
+
+class LLMResponseError(LLMError):
+    """Gemini replied, but the reply was empty, blocked or not valid JSON."""
+
+
+class GeminiClient:
+    def __init__(
+        self,
+        api_key: str | None = None,
+        model: str | None = None,
+        fallback_model: str | None = None,
+        *,
+        temperature: float = 0.2,
+        timeout_seconds: int = 90,
+        attempts: int = 3,
+        client: genai.Client | None = None,
+    ):
+        """
+        api_key / model default to the values in backend/.env.
+        temperature: 0 = most predictable, 1+ = more creative. Analysis should
+                     be consistent, so it is kept low.
+        client: tests pass a fake client here so no real API call is made.
+        """
+        self.model = model or settings.gemini_model
+        self.fallback_model = fallback_model or settings.gemini_fallback_model
+        self.temperature = temperature
+        self.last_model_used: str | None = None  # recorded in reports later
+
+        if client is None:
+            api_key = api_key or settings.gemini_api_key
+            if not api_key:
+                raise LLMNotConfiguredError("GEMINI_API_KEY is not set in backend/.env")
+            if not self.model:
+                raise LLMNotConfiguredError("GEMINI_MODEL is not set in backend/.env")
+            client = genai.Client(
+                api_key=api_key,
+                http_options=types.HttpOptions(
+                    timeout=timeout_seconds * 1000,  # the SDK uses milliseconds
+                    retry_options=types.HttpRetryOptions(
+                        attempts=attempts,
+                        http_status_codes=RETRYABLE_STATUS_CODES,
+                    ),
+                ),
+            )
+        self._client = client
+
+    def generate_structured(
+        self,
+        *,
+        system_instruction: str,
+        prompt: str,
+        response_model: type[T],
+    ) -> T:
+        """Ask Gemini a question and get back a validated `response_model`.
+
+        system_instruction: the agent's role and rules ("You are a Bear Analyst...").
+        prompt:             the actual task and data for this request.
+        response_model:     the Pydantic class the answer must match.
+        """
+        config = types.GenerateContentConfig(
+            system_instruction=system_instruction,
+            temperature=self.temperature,
+            response_mime_type="application/json",
+            response_schema=response_model,  # Gemini must follow this shape
+        )
+
+        response = self._call_with_fallback(prompt, config)
+        text = response.text
+        if not text:
+            raise LLMResponseError(
+                f"Gemini returned no text (finish reason: {_finish_reason(response)})"
+            )
+
+        # Validate even though we asked for this schema: the model could
+        # still return something incomplete, e.g. when cut off by a length limit.
+        try:
+            return response_model.model_validate_json(text)
+        except ValidationError as error:
+            raise LLMResponseError(
+                f"Gemini's answer did not match {response_model.__name__} "
+                f"(finish reason: {_finish_reason(response)}): {error}"
+            ) from error
+
+
+    def _call_with_fallback(
+        self, prompt: str, config: types.GenerateContentConfig
+    ) -> types.GenerateContentResponse:
+        """Try the main model; if it is overloaded or gone, try the fallback."""
+        models = [self.model]
+        if self.fallback_model and self.fallback_model != self.model:
+            models.append(self.fallback_model)
+
+        failures = []
+        for model in models:
+            try:
+                response = self._client.models.generate_content(
+                    model=model, contents=prompt, config=config
+                )
+                self.last_model_used = model
+                return response
+            except errors.APIError as error:
+                failures.append(f"{model}: {error.code} {error.message}")
+                if error.code not in FALLBACK_STATUS_CODES:
+                    break  # e.g. a bad API key: another model would fail too
+            except Exception as error:  # network errors, timeouts, ...
+                failures.append(f"{model}: {type(error).__name__}: {error}")
+                break  # the network is down for every model
+
+        raise LLMRequestError("Gemini request failed. " + " | ".join(failures))
+
+
+def _finish_reason(response: types.GenerateContentResponse) -> str:
+    """Why Gemini stopped writing, e.g. STOP (normal), MAX_TOKENS or SAFETY."""
+    try:
+        return response.candidates[0].finish_reason.name
+    except (AttributeError, IndexError, TypeError):
+        return "unknown"
