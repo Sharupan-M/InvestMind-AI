@@ -33,6 +33,26 @@ uvicorn app.main:app --reload
 
 Open http://localhost:8000/docs for the API documentation.
 
+## Gemini setup
+
+1. Create an API key at [Google AI Studio](https://aistudio.google.com).
+2. In `backend/.env`, set `GEMINI_API_KEY`, `GEMINI_MODEL` and, optionally,
+   `GEMINI_FALLBACK_MODEL` (used automatically when the main model is
+   overloaded or retired).
+3. Check the connection:
+
+```bash
+cd backend
+python -m scripts.check_gemini
+```
+
+## Check company data
+
+```bash
+cd backend
+python -m scripts.show_metrics DIAL
+```
+
 ## Run tests
 
 ```bash
