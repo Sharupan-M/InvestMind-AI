@@ -53,6 +53,17 @@ cd backend
 python -m scripts.show_metrics DIAL
 ```
 
+## Run the Bull and Bear analysts
+
+Makes two real Gemini calls. Every point must cite metric ids calculated by
+Python; points citing unknown or empty metrics, or quoting figures that do
+not match, are rejected and shown separately.
+
+```bash
+cd backend
+python -m scripts.run_agents DIAL
+```
+
 ## Run tests
 
 ```bash
