@@ -31,6 +31,8 @@ class Settings(BaseSettings):
     # Optional until Day 3, when the agents start calling Gemini.
     gemini_api_key: str | None = None
     gemini_model: str | None = None
+    # Tried automatically when the main model is overloaded or unavailable.
+    gemini_fallback_model: str | None = None
 
     database_url: str = f"sqlite:///{BACKEND_DIR / 'investmind.db'}"
 
