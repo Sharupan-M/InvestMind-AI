@@ -66,3 +66,39 @@ def bank_company() -> Company:
                     total_liabilities=9750, total_equity=1250, gross_loans=6600,
                     customer_deposits=8000, total_capital_ratio=18.0, eps=12.5),
     ], industry_type="bank")
+
+
+@pytest.fixture
+def db():
+    """A fresh, empty database in memory for each test."""
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import sessionmaker
+    from sqlalchemy.pool import StaticPool
+
+    from app.database import Base
+    from app.models import research_run  # noqa: F401  (registers the table)
+
+    # StaticPool: every session shares the one in-memory database.
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False},
+                           poolclass=StaticPool)
+    Base.metadata.create_all(engine)
+    session = sessionmaker(bind=engine)()
+    yield session
+    session.close()
+
+
+@pytest.fixture
+def research_report(standard_company):
+    """A complete ResearchReport built without any AI call."""
+    from app.agents.judge import run_judge
+    from app.schemas.agents import AnalystReport
+    from app.schemas.research import ResearchReport
+    from app.services.financial_service import calculate_metrics
+
+    analysis = calculate_metrics(standard_company)
+    bull, bear = (AnalystReport(role=role, ticker="TESTCO", summary=f"{role} case",
+                                points=[], rejected_points=[], caveats=[])
+                  for role in ("bull", "bear"))
+    # With no points on either side, Python decides "insufficient_evidence".
+    judge = run_judge(analysis, bull, bear, llm=None)
+    return ResearchReport(analysis=analysis, bull=bull, bear=bear, judge=judge)
