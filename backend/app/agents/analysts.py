@@ -102,7 +102,13 @@ def run_analyst(role: AnalystRole, analysis: FinancialAnalysis,
 
 
 def build_prompt(analysis: FinancialAnalysis) -> str:
-    """Turn the FinancialAnalysis into plain text for Gemini."""
+    """The analysts' prompt: the data, then the task."""
+    return describe_analysis(analysis) + "\n\nWrite your case following your rules."
+
+
+def describe_analysis(analysis: FinancialAnalysis) -> str:
+    """Turn the FinancialAnalysis into plain text for Gemini. The Judge uses
+    this too, so all three agents see exactly the same data."""
     lines = [
         f"COMPANY: {analysis.company_name} ({analysis.ticker})",
         f"Industry type: {analysis.industry_type}",
@@ -125,8 +131,6 @@ def build_prompt(analysis: FinancialAnalysis) -> str:
 
     lines += ["", "KNOWN GAPS AND LIMITATIONS:"]
     lines += [f"- {item}" for item in analysis.missing_information] or ["- None"]
-
-    lines += ["", "Write your case following your rules."]
     return "\n".join(lines)
 
 

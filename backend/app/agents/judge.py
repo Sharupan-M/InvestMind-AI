@@ -1,0 +1,171 @@
+"""
+The Judge: weighs the Bull and Bear cases against the data.
+
+The verdict says which case the data supports better. It is NOT advice to
+buy, sell or hold. "insufficient_evidence" is a valid answer and is
+preferred over a forced conclusion.
+
+Flow of run_judge():
+1. If there is nothing to judge, Python returns "insufficient_evidence"
+   itself, without asking Gemini (see judge_rules.py).
+2. Build the prompt: the same data the analysts saw, both cases (only the
+   points that passed the citation check), and the confidence limit.
+3. Ask Gemini for a JudgeDecision.
+4. Python checks the Judge's citations, enforces the confidence limit and
+   flags any recommendation language or unsupported figures.
+"""
+
+from app.agents.analysts import describe_analysis
+from app.agents.evidence import check_claim, unsupported_numbers
+from app.agents.judge_rules import (
+    apply_confidence_cap,
+    confidence_cap,
+    insufficient_evidence_reason,
+    recommendation_phrases,
+)
+from app.agents.llm_client import GeminiClient
+from app.schemas.agents import (
+    AnalystReport,
+    JudgeDecision,
+    JudgeFinding,
+    JudgeReport,
+    RejectedPoint,
+)
+from app.schemas.financial import FinancialAnalysis
+
+JUDGE_RULES = """\
+You are the Judge in a research tool for companies listed on the Colombo
+Stock Exchange (CSE) in Sri Lanka. A Bull Analyst and a Bear Analyst have
+each argued their case from the same financial data. Weigh both cases
+against the data and decide which one the data supports better.
+
+Rules you must follow:
+1. Use ONLY the data in the message. The analysts' claims are arguments,
+   not facts: check each one against the metrics it cites.
+2. Your verdict describes which case the evidence supports better. It is
+   NOT a view on whether anyone should invest. Never give a buy, sell or
+   hold recommendation, a price target, a valuation opinion or a share
+   price prediction, and never tell the reader what to do.
+3. Choose "insufficient_evidence" when the data is too thin, too short or
+   too inconsistent to favour either case. This is a respected answer, not
+   a failure. Choose "balanced" when both cases are well supported.
+4. Your confidence must not exceed the CONFIDENCE LIMIT given in the
+   message. Explain your confidence level in plain words.
+5. Every key finding must cite metric ids copied exactly from the METRICS
+   list, and only metrics that have a value.
+6. Do not write figures in your text. Describe direction and size in words.
+   Period labels may be used.
+7. A side making few points is not by itself evidence for the other side.
+   Judge the strength of the evidence, not the number of points.
+8. Interim periods are compared only with the same months of the previous
+   year. ROE and ROA for interim periods are not annualised.
+"""
+
+
+def run_judge(analysis: FinancialAnalysis, bull: AnalystReport, bear: AnalystReport,
+              llm: GeminiClient | None = None) -> JudgeReport:
+    """Weigh the two cases. `llm` lets tests pass a fake instead of Gemini."""
+    reason = insufficient_evidence_reason(analysis, bull, bear)
+    if reason:
+        return JudgeReport(
+            ticker=analysis.ticker,
+            verdict="insufficient_evidence",
+            confidence="low",
+            confidence_explanation=reason,
+            summary=f"There is not enough evidence to judge. {reason}",
+            bull_assessment=bull.summary,
+            bear_assessment=bear.summary,
+            key_findings=[],
+            open_questions=analysis.missing_information,
+        )
+
+    llm = llm or GeminiClient()
+    decision = llm.generate_structured(
+        system_instruction=JUDGE_RULES,
+        prompt=build_judge_prompt(analysis, bull, bear),
+        response_model=JudgeDecision,
+    )
+
+    findings, rejected = [], []
+    for draft in decision.key_findings:
+        evidence, reasons = check_claim(draft.finding, draft.evidence_ids, analysis)
+        if reasons:
+            rejected.append(RejectedPoint(claim=draft.finding,
+                                          evidence_ids=draft.evidence_ids, reasons=reasons))
+        else:
+            findings.append(JudgeFinding(finding=draft.finding, favours=draft.favours,
+                                         evidence=evidence))
+
+    confidence, adjustments = apply_confidence_cap(decision.confidence, analysis)
+
+    return JudgeReport(
+        ticker=analysis.ticker,
+        verdict=decision.verdict,
+        confidence=confidence,
+        confidence_explanation=decision.confidence_explanation,
+        confidence_adjustments=adjustments,
+        summary=decision.summary,
+        bull_assessment=decision.bull_assessment,
+        bear_assessment=decision.bear_assessment,
+        key_findings=findings,
+        rejected_findings=rejected,
+        open_questions=decision.open_questions,
+        warnings=_judge_warnings(decision, analysis),
+        model_used=llm.last_model_used,
+    )
+
+
+def build_judge_prompt(analysis: FinancialAnalysis, bull: AnalystReport,
+                       bear: AnalystReport) -> str:
+    cap, cap_reasons = confidence_cap(analysis)
+    lines = [
+        describe_analysis(analysis),
+        "",
+        _describe_case("BULL CASE", bull),
+        "",
+        _describe_case("BEAR CASE", bear),
+        "",
+        f"CONFIDENCE LIMIT: at most {cap}.",
+        *[f"- {reason}" for reason in cap_reasons],
+        "",
+        "Weigh both cases following your rules.",
+    ]
+    return "\n".join(lines)
+
+
+def _describe_case(title: str, report: AnalystReport) -> str:
+    lines = [f"{title}:", f"Summary: {report.summary}", "Points:"]
+    for number, point in enumerate(report.points, start=1):
+        ids = ", ".join(m.id for m in point.evidence)
+        lines.append(f"{number}. {point.claim} [evidence: {ids}]")
+    if not report.points:
+        lines.append("(no point passed the citation check)")
+    if report.rejected_points:
+        lines.append(f"({len(report.rejected_points)} point(s) were rejected by the "
+                     "citation check and are not shown.)")
+    lines.append("Caveats:")
+    lines += [f"- {caveat}" for caveat in report.caveats] or ["- None"]
+    return "\n".join(lines)
+
+
+def _judge_warnings(decision: JudgeDecision, analysis: FinancialAnalysis) -> list[str]:
+    """Flag recommendation language anywhere, and unsupported figures in
+    the free text (key findings are already checked by check_claim)."""
+    labels = [p.label for p in analysis.periods]
+    texts = {
+        "summary": decision.summary,
+        "confidence explanation": decision.confidence_explanation,
+        "Bull assessment": decision.bull_assessment,
+        "Bear assessment": decision.bear_assessment,
+        **{f"finding {n}": f.finding for n, f in enumerate(decision.key_findings, 1)},
+        **{f"open question {n}": q for n, q in enumerate(decision.open_questions, 1)},
+    }
+    warnings = []
+    for part, text in texts.items():
+        for phrase in recommendation_phrases(text):
+            warnings.append(f"The {part} uses recommendation language: '{phrase}'.")
+        if not part.startswith("finding"):
+            for written in unsupported_numbers(text, analysis.metrics, labels):
+                warnings.append(f"The {part} mentions '{written}', "
+                                "which matches no calculated metric.")
+    return warnings
