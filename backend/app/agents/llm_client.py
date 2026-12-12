@@ -13,6 +13,8 @@ can react to each:
     LLMResponseError      -> Gemini answered, but not in the requested shape
 """
 
+import logging
+import time
 from typing import TypeVar
 
 from google import genai
@@ -20,6 +22,26 @@ from google.genai import errors, types
 from pydantic import BaseModel, ValidationError
 
 from app.config import settings
+
+logger = logging.getLogger(__name__)
+
+
+def _timeout_errors() -> tuple[type[Exception], ...]:
+    """The timeout exception classes the SDK may raise.
+
+    The SDK sends requests with either `httpx` or its fork `httpx2`. Their
+    classes are separate, so both must be caught (the SDK does the same).
+    """
+    classes = []
+    for name in ("httpx", "httpx2"):
+        try:
+            classes.append(__import__(name).TimeoutException)
+        except ImportError:
+            pass
+    return tuple(classes)
+
+
+TIMEOUT_ERRORS = _timeout_errors()
 
 # "T" stands for "whichever Pydantic model the caller asks for". It lets
 # generate_structured(response_model=BullCase) return a BullCase.
@@ -58,20 +80,27 @@ class GeminiClient:
         fallback_model: str | None = None,
         *,
         temperature: float = 0.2,
-        timeout_seconds: int = 90,
-        attempts: int = 3,
+        timeout_seconds: int = 60,
+        attempts: int = 2,
         client: genai.Client | None = None,
     ):
         """
         api_key / model default to the values in backend/.env.
         temperature: 0 = most predictable, 1+ = more creative. Analysis should
                      be consistent, so it is kept low.
+        timeout_seconds / attempts: a normal call takes 10-30 s. These limits
+                     stop an overloaded model from blocking a research run
+                     for many minutes before the fallback is tried.
         client: tests pass a fake client here so no real API call is made.
         """
         self.model = model or settings.gemini_model
         self.fallback_model = fallback_model or settings.gemini_fallback_model
         self.temperature = temperature
         self.last_model_used: str | None = None  # recorded in reports later
+        # Set when the main model is overloaded or gone. Later calls on this
+        # client (the rest of one research run) then go straight to the
+        # fallback instead of waiting for the busy model again.
+        self.main_model_failed = False
 
         if client is None:
             api_key = api_key or settings.gemini_api_key
@@ -133,27 +162,49 @@ class GeminiClient:
         self, prompt: str, config: types.GenerateContentConfig
     ) -> types.GenerateContentResponse:
         """Try the main model; if it is overloaded or gone, try the fallback."""
-        models = [self.model]
-        if self.fallback_model and self.fallback_model != self.model:
-            models.append(self.fallback_model)
+        has_fallback = bool(self.fallback_model) and self.fallback_model != self.model
+        if has_fallback and self.main_model_failed:
+            models = [self.fallback_model]
+        elif has_fallback:
+            models = [self.model, self.fallback_model]
+        else:
+            models = [self.model]
 
         failures = []
         for model in models:
+            started = time.monotonic()
             try:
                 response = self._client.models.generate_content(
                     model=model, contents=prompt, config=config
                 )
+                logger.info("Gemini %s answered in %.1fs", model, time.monotonic() - started)
                 self.last_model_used = model
                 return response
             except errors.APIError as error:
                 failures.append(f"{model}: {error.code} {error.message}")
+                logger.warning("Gemini %s failed after %.1fs: %s %s", model,
+                               time.monotonic() - started, error.code, error.message)
                 if error.code not in FALLBACK_STATUS_CODES:
                     break  # e.g. a bad API key: another model would fail too
-            except Exception as error:  # network errors, timeouts, ...
+                self._note_failure(model)
+            except TIMEOUT_ERRORS as error:
+                # Too slow, probably overloaded: the fallback may be faster.
+                failures.append(f"{model}: timed out ({type(error).__name__})")
+                logger.warning("Gemini %s timed out after %.1fs", model,
+                               time.monotonic() - started)
+                self._note_failure(model)
+            except Exception as error:  # network errors, ...
                 failures.append(f"{model}: {type(error).__name__}: {error}")
+                logger.warning("Gemini %s failed: %s", model, error)
                 break  # the network is down for every model
 
         raise LLMRequestError("Gemini request failed. " + " | ".join(failures))
+
+    def _note_failure(self, model: str) -> None:
+        if model == self.model and self.fallback_model and not self.main_model_failed:
+            self.main_model_failed = True
+            logger.warning("Using the fallback model %s for the rest of this run",
+                           self.fallback_model)
 
 
 def _finish_reason(response: types.GenerateContentResponse) -> str:
