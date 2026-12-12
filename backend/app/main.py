@@ -7,14 +7,26 @@ Start the server from the backend/ folder:
 Then open http://localhost:8000/docs for the interactive Swagger UI.
 """
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
+from app.database import init_db
 from app.errors import register_error_handlers
-from app.routes import companies
+from app.routes import companies, research
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Runs once when the server starts: create any missing tables."""
+    init_db()
+    yield
+
 
 app = FastAPI(
+    lifespan=lifespan,
     title=settings.app_name,
     description="AI-powered research for Colombo Stock Exchange companies. "
     "Educational use only, not investment advice.",
@@ -32,6 +44,7 @@ app.add_middleware(
 
 register_error_handlers(app)
 app.include_router(companies.router)
+app.include_router(research.router)
 
 
 @app.get("/health", tags=["system"])

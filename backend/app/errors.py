@@ -17,6 +17,7 @@ from app.agents.llm_client import (
     LLMResponseError,
 )
 from app.services.company_service import CompanyDataError, CompanyNotFoundError
+from app.services.research_store import ResearchRunNotFoundError
 
 logger = logging.getLogger(__name__)
 
@@ -24,6 +25,10 @@ logger = logging.getLogger(__name__)
 def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(CompanyNotFoundError)
     def company_not_found(request: Request, error: CompanyNotFoundError):
+        return JSONResponse(status_code=404, content={"detail": str(error)})
+
+    @app.exception_handler(ResearchRunNotFoundError)
+    def research_run_not_found(request: Request, error: ResearchRunNotFoundError):
         return JSONResponse(status_code=404, content={"detail": str(error)})
 
     @app.exception_handler(CompanyDataError)

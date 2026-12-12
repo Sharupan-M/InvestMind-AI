@@ -8,13 +8,16 @@ responses, so the endpoints do not need try/except blocks.
 """
 
 from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
 
 from app.agents.llm_client import GeminiClient
+from app.database import get_db
 from app.schemas.company import Company, CompanySummary
 from app.schemas.financial import FinancialAnalysis
-from app.schemas.research import ResearchReport
+from app.schemas.history import ResearchRunSummary, SavedResearch
 from app.services.company_service import get_company, list_companies
 from app.services.financial_service import calculate_metrics
+from app.services.research_store import list_runs, save_report
 from app.workflows.research import run_research
 
 router = APIRouter(prefix="/api/companies", tags=["companies"])
@@ -48,13 +51,22 @@ def get_llm() -> GeminiClient | None:
     return None
 
 
-@router.post("/{ticker}/research", response_model=ResearchReport)
+@router.post("/{ticker}/research", response_model=SavedResearch)
 def research_company(ticker: str,
-                     llm: GeminiClient | None = Depends(get_llm)) -> ResearchReport:
-    """Run the Bull Analyst, the Bear Analyst and the Judge.
+                     llm: GeminiClient | None = Depends(get_llm),
+                     db: Session = Depends(get_db)) -> SavedResearch:
+    """Run the Bull Analyst, the Bear Analyst and the Judge, and save the result.
 
     Makes three Gemini calls and usually takes 30-120 seconds. It is a POST
     because every run produces a new analysis. The result is research, not
     investment advice.
     """
-    return run_research(ticker, llm)
+    return save_report(db, run_research(ticker, llm))
+
+
+@router.get("/{ticker}/research", response_model=list[ResearchRunSummary])
+def read_research_history(ticker: str,
+                          db: Session = Depends(get_db)) -> list[ResearchRunSummary]:
+    """Saved research runs for a company, newest first (no AI call)."""
+    company = get_company(ticker)  # 404 for unknown tickers
+    return list_runs(db, company.ticker)
