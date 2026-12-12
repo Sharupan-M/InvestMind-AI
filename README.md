@@ -33,6 +33,35 @@ uvicorn app.main:app --reload
 
 Open http://localhost:8000/docs for the API documentation.
 
+## API endpoints
+
+| Method | Path | Returns |
+|---|---|---|
+| GET | `/health` | Server status |
+| GET | `/api/companies` | All companies (ticker, name, sector, latest period, data status) |
+| GET | `/api/companies/{ticker}` | One company with every reported figure and its source |
+| GET | `/api/companies/{ticker}/metrics` | Ratios and growth calculated by Python, plus missing information |
+| POST | `/api/companies/{ticker}/research` | Bull, Bear and Judge reports (three Gemini calls, 30-120 s) |
+
+Errors always return `{"detail": "..."}`:
+
+| Status | When |
+|---|---|
+| 404 | Unknown or invalid ticker |
+| 500 | A company data file is invalid (details in the server log) |
+| 502 | Gemini failed or returned an unusable answer; try again |
+| 503 | Gemini is not configured in `backend/.env` |
+
+Try it with the server running:
+
+```bash
+curl http://localhost:8000/api/companies
+curl http://localhost:8000/api/companies/DIAL/metrics
+curl -X POST http://localhost:8000/api/companies/DIAL/research
+```
+
+Or use the "Try it out" buttons at http://localhost:8000/docs.
+
 ## Gemini setup
 
 1. Create an API key at [Google AI Studio](https://aistudio.google.com).

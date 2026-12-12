@@ -11,6 +11,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
+from app.errors import register_error_handlers
+from app.routes import companies
 
 app = FastAPI(
     title=settings.app_name,
@@ -27,6 +29,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+register_error_handlers(app)
+app.include_router(companies.router)
 
 
 @app.get("/health", tags=["system"])
