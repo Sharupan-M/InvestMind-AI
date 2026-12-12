@@ -64,6 +64,19 @@ cd backend
 python -m scripts.run_agents DIAL
 ```
 
+## Run the full research (Bull, Bear and Judge)
+
+Makes three real Gemini calls. The Judge weighs both cases and says which
+one the data supports better, or that the evidence is insufficient. It never
+gives buy/sell/hold advice. Python caps the Judge's confidence by data
+quality (unverified, interim or unaudited data cannot give "high"), checks
+its citations and flags any recommendation language.
+
+```bash
+cd backend
+python -m scripts.run_research COMB
+```
+
 ## Run tests
 
 ```bash
