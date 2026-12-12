@@ -15,7 +15,7 @@ A point that fails any rule is rejected as a whole, with the reasons.
 
 import re
 
-from app.schemas.agents import AnalystCase, CasePoint, CitedPoint, RejectedPoint
+from app.schemas.agents import AnalystCase, CitedPoint, RejectedPoint
 from app.schemas.financial import FinancialAnalysis, MetricResult
 
 # A number such as 12, 12.5, 1,234,567 or 0.43 (also catches "-3.2").
@@ -39,7 +39,7 @@ def check_case(
     rejected: list[RejectedPoint] = []
 
     for point in case.points:
-        evidence, reasons = _check_point(point, analysis)
+        evidence, reasons = check_claim(point.claim, point.evidence_ids, analysis)
         if reasons:
             rejected.append(RejectedPoint(
                 claim=point.claim, evidence_ids=point.evidence_ids, reasons=reasons
@@ -72,16 +72,18 @@ def unsupported_numbers(text: str, metrics: list[MetricResult],
     return unmatched
 
 
-def _check_point(point: CasePoint, analysis: FinancialAnalysis
-                 ) -> tuple[list[MetricResult], list[str]]:
+def check_claim(claim: str, evidence_ids: list[str], analysis: FinancialAnalysis
+                ) -> tuple[list[MetricResult], list[str]]:
+    """Check one claim. Returns (cited metrics, reasons it failed).
+    The claim passes when the list of reasons is empty."""
     reasons: list[str] = []
     evidence: list[MetricResult] = []
 
-    if not point.evidence_ids:
+    if not evidence_ids:
         reasons.append("No evidence cited.")
 
     # dict.fromkeys removes duplicate ids but keeps their order.
-    for metric_id in dict.fromkeys(point.evidence_ids):
+    for metric_id in dict.fromkeys(evidence_ids):
         metric = analysis.get_metric(metric_id)
         if metric is None:
             reasons.append(f"'{metric_id}' is not a known metric.")
@@ -92,7 +94,7 @@ def _check_point(point: CasePoint, analysis: FinancialAnalysis
 
     if not reasons:
         period_labels = [p.label for p in analysis.periods]
-        for written in unsupported_numbers(point.claim, evidence, period_labels):
+        for written in unsupported_numbers(claim, evidence, period_labels):
             reasons.append(f"The figure '{written}' does not match any cited metric.")
 
     return evidence, reasons
