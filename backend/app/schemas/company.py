@@ -106,3 +106,29 @@ class Company(BaseModel):
                 f"data_status is '{self.data_status}' but no periods have been entered"
             )
         return self
+
+
+class CompanySummary(BaseModel):
+    """The short version of a company, for the company list page."""
+    ticker: str
+    cse_symbol: str
+    name: str
+    sector: str
+    industry_type: IndustryType
+    data_status: DataStatus
+    period_count: int
+    latest_period: str | None  # label of the most recent period, if any
+
+    @classmethod
+    def from_company(cls, company: Company) -> "CompanySummary":
+        latest = max(company.periods, key=lambda p: p.period_end, default=None)
+        return cls(
+            ticker=company.ticker,
+            cse_symbol=company.cse_symbol,
+            name=company.name,
+            sector=company.sector,
+            industry_type=company.industry_type,
+            data_status=company.data_status,
+            period_count=len(company.periods),
+            latest_period=latest.label if latest else None,
+        )
