@@ -1,7 +1,7 @@
 """
-Tests for POST /api/companies/{ticker}/research. The real Gemini client is
-replaced with fakes through FastAPI's dependency_overrides, so no API call
-is made.
+Tests for the research endpoints. The real Gemini client and the real
+database are replaced through FastAPI's dependency_overrides: a fake LLM
+and an in-memory database (the `db` fixture from conftest.py).
 """
 
 import pytest
@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from app.agents.llm_client import LLMNotConfiguredError, LLMRequestError, LLMResponseError
 from app.config import settings
+from app.database import get_db
 from app.main import app
 from app.routes.companies import get_llm
 from app.schemas.agents import AnalystCase, CasePoint, JudgeDecision, JudgeFindingDraft
@@ -52,9 +53,10 @@ class FailingLLM:
 
 
 @pytest.fixture(autouse=True)
-def setup(tmp_path, monkeypatch, standard_company):
+def setup(tmp_path, monkeypatch, standard_company, db):
     (tmp_path / "TESTCO.json").write_text(standard_company.model_dump_json())
     monkeypatch.setattr(settings, "companies_dir", tmp_path)
+    app.dependency_overrides[get_db] = lambda: db
     yield
     app.dependency_overrides.clear()
 
@@ -68,7 +70,9 @@ def test_research_returns_all_three_reports():
     response = client.post("/api/companies/TESTCO/research")
 
     assert response.status_code == 200
-    body = response.json()
+    saved = response.json()
+    assert saved["id"] == 1
+    body = saved["report"]
     assert body["analysis"]["ticker"] == "TESTCO"
     assert body["bull"]["points"][0]["claim"] == "Revenue grew."
     assert body["bear"]["points"][0]["evidence"][0]["id"] == "current_ratio@FY2024/25"
@@ -79,10 +83,6 @@ def test_research_returns_all_three_reports():
 def test_research_unknown_ticker_returns_404():
     use_llm(FakeLLM())
     assert client.post("/api/companies/NOPE/research").status_code == 404
-
-
-def test_research_needs_post():
-    assert client.get("/api/companies/TESTCO/research").status_code == 405
 
 
 @pytest.mark.parametrize("error, status, text", [
@@ -97,3 +97,40 @@ def test_gemini_errors_become_clear_http_errors(error, status, text):
     assert response.status_code == status
     assert text in response.json()["detail"]
     assert "gemini-x" not in response.json()["detail"]  # details stay in the log
+
+
+def test_research_is_saved_and_listed_in_history():
+    use_llm(FakeLLM())
+    run_id = client.post("/api/companies/TESTCO/research").json()["id"]
+
+    history = client.get("/api/companies/testco/research")
+    assert history.status_code == 200
+    assert history.json()[0]["id"] == run_id
+    assert history.json()[0]["verdict"] == "balanced"
+    assert history.json()[0]["model_used"] == "fake-model"
+
+
+def test_saved_report_can_be_read_back_without_ai():
+    use_llm(FakeLLM())
+    created = client.post("/api/companies/TESTCO/research").json()
+
+    use_llm(FailingLLM(LLMRequestError("must not be called")))
+    response = client.get(f"/api/research/{created['id']}")
+    assert response.status_code == 200
+    assert response.json() == created
+
+
+def test_failed_research_is_not_saved():
+    use_llm(FailingLLM(LLMRequestError("down")))
+    client.post("/api/companies/TESTCO/research")
+    assert client.get("/api/companies/TESTCO/research").json() == []
+
+
+def test_history_for_unknown_ticker_returns_404():
+    assert client.get("/api/companies/NOPE/research").status_code == 404
+
+
+def test_missing_saved_research_returns_404():
+    response = client.get("/api/research/999")
+    assert response.status_code == 404
+    assert "999" in response.json()["detail"]

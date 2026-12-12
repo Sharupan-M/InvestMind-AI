@@ -41,13 +41,15 @@ Open http://localhost:8000/docs for the API documentation.
 | GET | `/api/companies` | All companies (ticker, name, sector, latest period, data status) |
 | GET | `/api/companies/{ticker}` | One company with every reported figure and its source |
 | GET | `/api/companies/{ticker}/metrics` | Ratios and growth calculated by Python, plus missing information |
-| POST | `/api/companies/{ticker}/research` | Bull, Bear and Judge reports (three Gemini calls, 30-120 s) |
+| POST | `/api/companies/{ticker}/research` | Runs Bull, Bear and Judge (three Gemini calls, usually 30-120 s) and saves the result |
+| GET | `/api/companies/{ticker}/research` | The company's saved research runs, newest first |
+| GET | `/api/research/{id}` | One saved report, exactly as produced (no AI call) |
 
 Errors always return `{"detail": "..."}`:
 
 | Status | When |
 |---|---|
-| 404 | Unknown or invalid ticker |
+| 404 | Unknown or invalid ticker, or unknown saved research id |
 | 500 | A company data file is invalid (details in the server log) |
 | 502 | Gemini failed or returned an unusable answer; try again |
 | 503 | Gemini is not configured in `backend/.env` |
@@ -61,6 +63,18 @@ curl -X POST http://localhost:8000/api/companies/DIAL/research
 ```
 
 Or use the "Try it out" buttons at http://localhost:8000/docs.
+
+## Database
+
+Research runs are saved in SQLite, in `backend/investmind.db` (created
+automatically when the server starts, ignored by git). One table,
+`research_runs`, stores the ticker, date, verdict, confidence and the
+complete report as JSON, including the metrics exactly as the agents saw
+them. To start with an empty history, stop the server and delete the file.
+
+If Gemini is overloaded, each call times out after 60 s (2 attempts) and
+the fallback model is used for the rest of that run. The server terminal
+shows how long each Gemini call took.
 
 ## Gemini setup
 

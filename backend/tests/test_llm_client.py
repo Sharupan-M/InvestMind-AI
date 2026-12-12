@@ -9,6 +9,8 @@ network failure, broken JSON).
 
 from types import SimpleNamespace
 
+import httpx
+import httpx2
 import pytest
 from google.genai import errors
 from pydantic import BaseModel
@@ -129,6 +131,27 @@ def test_overloaded_model_falls_back():
     assert client.last_model_used == "backup-model"
 
 
+def test_after_a_failure_the_rest_of_the_run_uses_the_fallback():
+    client, fake = make_client(
+        {"main-model": api_error(503, "high demand"),
+         "backup-model": fake_response('{"answer": 42, "explanation": "ok"}')},
+        fallback="backup-model",
+    )
+    ask(client)
+    ask(client)  # e.g. the Bear Analyst after the Bull Analyst
+    assert [c["model"] for c in fake.calls] == ["main-model", "backup-model", "backup-model"]
+
+
+def test_main_model_is_kept_while_it_works():
+    client, fake = make_client(
+        {"main-model": fake_response('{"answer": 42, "explanation": "ok"}')},
+        fallback="backup-model",
+    )
+    ask(client)
+    ask(client)
+    assert [c["model"] for c in fake.calls] == ["main-model", "main-model"]
+
+
 def test_retired_model_falls_back():
     client, _ = make_client(
         {"main-model": api_error(404, "no longer available"),
@@ -147,6 +170,18 @@ def test_bad_api_key_does_not_try_the_fallback():
     with pytest.raises(LLMRequestError, match="API key not valid"):
         ask(client)
     assert len(fake.calls) == 1
+
+
+@pytest.mark.parametrize("timeout_error", [httpx.ReadTimeout, httpx2.ReadTimeout])
+def test_timeout_falls_back(timeout_error):
+    # The SDK may use httpx or its fork httpx2; both must trigger the fallback.
+    client, fake = make_client(
+        {"main-model": timeout_error("too slow"),
+         "backup-model": fake_response('{"answer": 42, "explanation": "ok"}')},
+        fallback="backup-model",
+    )
+    assert ask(client).answer == 42
+    assert client.last_model_used == "backup-model"
 
 
 def test_network_error_is_wrapped():
