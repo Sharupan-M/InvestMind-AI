@@ -2,17 +2,20 @@
 API endpoints for companies.
 
 Each endpoint is a thin layer: it calls a service and returns the result.
-The services raise CompanyNotFoundError / CompanyDataError, which
-app/errors.py turns into proper HTTP responses (404 / 500), so the
-endpoints do not need try/except blocks.
+The services raise CompanyNotFoundError / CompanyDataError and the agents
+raise LLMError subclasses; app/errors.py turns these into proper HTTP
+responses, so the endpoints do not need try/except blocks.
 """
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 
+from app.agents.llm_client import GeminiClient
 from app.schemas.company import Company, CompanySummary
 from app.schemas.financial import FinancialAnalysis
+from app.schemas.research import ResearchReport
 from app.services.company_service import get_company, list_companies
 from app.services.financial_service import calculate_metrics
+from app.workflows.research import run_research
 
 router = APIRouter(prefix="/api/companies", tags=["companies"])
 
@@ -33,3 +36,25 @@ def read_company(ticker: str) -> Company:
 def read_metrics(ticker: str) -> FinancialAnalysis:
     """Ratios and growth rates calculated by Python, with missing information."""
     return calculate_metrics(get_company(ticker))
+
+
+def get_llm() -> GeminiClient | None:
+    """The Gemini client for research requests.
+
+    None means "use the real client": run_research() creates it only when
+    an agent actually needs it. Tests replace this function with one that
+    returns a fake client (app.dependency_overrides).
+    """
+    return None
+
+
+@router.post("/{ticker}/research", response_model=ResearchReport)
+def research_company(ticker: str,
+                     llm: GeminiClient | None = Depends(get_llm)) -> ResearchReport:
+    """Run the Bull Analyst, the Bear Analyst and the Judge.
+
+    Makes three Gemini calls and usually takes 30-120 seconds. It is a POST
+    because every run produces a new analysis. The result is research, not
+    investment advice.
+    """
+    return run_research(ticker, llm)
