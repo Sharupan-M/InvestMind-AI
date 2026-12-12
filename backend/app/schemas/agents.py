@@ -71,3 +71,72 @@ class AnalystReport(BaseModel):
     # does not match any calculated metric.
     warnings: list[str] = []
     model_used: str | None = None  # None when no AI call was needed
+
+
+# ---- 3. The Judge --------------------------------------------------------
+# The Judge weighs the two cases. Its verdict says which case the DATA
+# supports better. It is never a buy/sell/hold recommendation.
+
+Verdict = Literal[
+    "bull_case_stronger",     # the data mostly supports the Bull case
+    "bear_case_stronger",     # the data mostly supports the Bear case
+    "balanced",               # both cases are about equally supported
+    "insufficient_evidence",  # the data is too thin to judge
+]
+Confidence = Literal["low", "medium", "high"]
+Favours = Literal["bull", "bear", "neither"]
+
+
+class JudgeFindingDraft(BaseModel):
+    finding: str = Field(
+        description="One or two sentences on a deciding fact. Describe direction "
+        "and size in words; do not restate figures."
+    )
+    evidence_ids: list[str] = Field(
+        description="Ids of the metrics behind the finding, copied exactly from "
+        "the METRICS list."
+    )
+    favours: Favours = Field(description="Which case this finding supports.")
+
+
+class JudgeDecision(BaseModel):
+    """What Gemini must return for the Judge."""
+    verdict: Verdict
+    confidence: Confidence
+    confidence_explanation: str = Field(
+        description="Why this confidence level: data quality, number and type "
+        "of periods, and how clear the evidence is."
+    )
+    summary: str = Field(description="Three or four sentences explaining the verdict.")
+    bull_assessment: str = Field(description="How well the Bull case holds up, and why.")
+    bear_assessment: str = Field(description="How well the Bear case holds up, and why.")
+    key_findings: list[JudgeFindingDraft] = Field(
+        description="The facts that decided the verdict, most important first. At most five."
+    )
+    open_questions: list[str] = Field(
+        description="Information not in the data that would most change the "
+        "assessment, e.g. audited full-year results."
+    )
+
+
+class JudgeFinding(BaseModel):
+    finding: str
+    favours: Favours
+    evidence: list[MetricResult]
+
+
+class JudgeReport(BaseModel):
+    ticker: str
+    verdict: Verdict
+    confidence: Confidence
+    confidence_explanation: str
+    # Changes Python made to the Judge's confidence, with the reasons.
+    confidence_adjustments: list[str] = []
+    summary: str
+    bull_assessment: str
+    bear_assessment: str
+    key_findings: list[JudgeFinding]
+    rejected_findings: list[RejectedPoint] = []
+    open_questions: list[str] = []
+    warnings: list[str] = []
+    model_used: str | None = None
