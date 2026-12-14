@@ -23,6 +23,13 @@ const TEXT_SECONDARY = '#64748b'
 export default function MetricChart({ title, rows, unit, amountUnit, note }) {
   const format = (value) =>
     unit === 'lkr' ? formatCompactAmount(value, amountUnit) : formatMetric({ value, unit })
+  // Axis ticks are rounder than the values: "32%", not "32.00%".
+  const formatTick = (value) => {
+    if (unit === 'lkr') return formatCompactAmount(value, amountUnit)
+    const suffix = { percent: '%', ratio: 'x' }[unit] ?? ''
+    return `${Number(value.toFixed(2))}${suffix}`
+  }
+  const missingPeriods = new Set(rows.filter((r) => r.value === null).map((r) => r.period))
   const hasData = rows.some((r) => r.value !== null)
   const lastWithValue = rows.findLastIndex((r) => r.value !== null)
 
@@ -38,9 +45,9 @@ export default function MetricChart({ title, rows, unit, amountUnit, note }) {
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={rows} margin={{ top: 20, right: 8, bottom: 0, left: 8 }}>
               <CartesianGrid vertical={false} stroke={GRID} />
-              <XAxis dataKey="period" tickLine={false} axisLine={{ stroke: GRID }}
-                tick={{ fill: TEXT_SECONDARY, fontSize: 12 }} />
-              <YAxis tickFormatter={format} tickLine={false} axisLine={false} width={80}
+              <XAxis dataKey="period" tickLine={false} axisLine={{ stroke: GRID }} height={40}
+                tick={<PeriodTick missingPeriods={missingPeriods} />} />
+              <YAxis tickFormatter={formatTick} tickLine={false} axisLine={false} width={80}
                 tick={{ fill: TEXT_SECONDARY, fontSize: 12 }} />
               <ReferenceLine y={0} stroke={TEXT_SECONDARY} strokeWidth={1} />
               <Tooltip cursor={{ fill: '#f1f5f9' }}
@@ -53,11 +60,6 @@ export default function MetricChart({ title, rows, unit, amountUnit, note }) {
                     props.index === lastWithValue
                       ? <BarLabel {...props} text={format(props.value)} />
                       : null
-                  )} />
-                {/* Missing values: say so at the baseline instead of a zero bar. */}
-                <LabelList dataKey="value"
-                  content={(props) => (
-                    props.value === null ? <MissingLabel {...props} /> : null
                   )} />
               </Bar>
             </BarChart>
@@ -81,10 +83,14 @@ function BarLabel({ x, y, width, value, text }) {
   )
 }
 
-function MissingLabel({ x, y, width }) {
+// The period name under each bar, plus "n/a" when that period has no value,
+// so an empty slot is never mistaken for zero.
+function PeriodTick({ x, y, payload, missingPeriods }) {
+  const missing = missingPeriods.has(payload.value)
   return (
-    <text x={x + width / 2} y={y - 6} textAnchor="middle" fill={TEXT_SECONDARY} fontSize={11}>
-      n/a
+    <text x={x} y={y + 12} textAnchor="middle" fill={TEXT_SECONDARY} fontSize={12}>
+      {payload.value}
+      {missing && <tspan x={x} dy={15} fontSize={11} fontStyle="italic">n/a (missing data)</tspan>}
     </text>
   )
 }
