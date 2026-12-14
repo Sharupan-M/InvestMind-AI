@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Link, useParams } from 'react-router'
 import { api } from '../api/client.js'
 import { useApi } from '../api/useApi.js'
@@ -6,6 +7,10 @@ import DataQuality from '../components/DataQuality.jsx'
 import MetricsTables from '../components/MetricsTable.jsx'
 import SourcesList from '../components/SourcesList.jsx'
 import { ErrorMessage, Loading } from '../components/Status.jsx'
+
+// The chart library is large, so it is downloaded only when a company page
+// opens, not with the company list.
+const ChartsSection = lazy(() => import('../components/ChartsSection.jsx'))
 
 // One company: details, data limitations, Python-calculated metrics and
 // the sources of every figure.
@@ -49,6 +54,9 @@ function CompanyDetails({ company, analysis }) {
       </header>
 
       <DataQuality items={analysis.missing_information} />
+      <Suspense fallback={<Loading text="Loading charts…" />}>
+        <ChartsSection analysis={analysis} />
+      </Suspense>
       <MetricsTables analysis={analysis} />
       <SourcesList periods={analysis.periods} />
     </div>

@@ -25,6 +25,17 @@ export default function AboutPage() {
       </section>
 
       <section className="space-y-2">
+        <h2 className="text-lg font-semibold">Charts compare like with like</h2>
+        <p>
+          Each chart shows periods of the same length only, for example three
+          six-month periods. A full year next to half-years would make a
+          company look as if it suddenly grew and then shrank. Periods of a
+          different length stay in the tables, and a missing value is marked
+          "n/a" instead of being drawn as zero.
+        </p>
+      </section>
+
+      <section className="space-y-2">
         <h2 className="text-lg font-semibold">3. Three AI agents interpret the numbers</h2>
         <ul className="list-disc pl-6 space-y-1">
           <li><strong>Bull Analyst</strong>: the strongest honest case for the company.</li>
