@@ -33,6 +33,23 @@ uvicorn app.main:app --reload
 
 Open http://localhost:8000/docs for the API documentation.
 
+## Frontend setup
+
+Requires Node.js 20 or newer. Keep the backend running in another terminal.
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. During development Vite forwards every request
+to `/api/...` to the backend at http://127.0.0.1:8000 (see
+`frontend/vite.config.js`).
+
+Other commands: `npm run build` (production build into `frontend/dist`) and
+`npm run lint` (code checks).
+
 ## API endpoints
 
 | Method | Path | Returns |
