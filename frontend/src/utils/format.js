@@ -1,0 +1,34 @@
+// Display formatting only. Every value is calculated by the backend; these
+// functions just decide how a number looks on screen.
+
+const amount = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
+const decimal = new Intl.NumberFormat('en-US', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+
+// A MetricResult's value with its unit, e.g. "31.07%", "0.50x", "LKR 3.10".
+export function formatMetric(metric) {
+  if (metric.value === null || metric.value === undefined) return '—'
+  switch (metric.unit) {
+    case 'percent':
+      return `${decimal.format(metric.value)}%`
+    case 'ratio':
+      return `${decimal.format(metric.value)}x`
+    case 'lkr_per_share':
+      return `LKR ${decimal.format(metric.value)}`
+    default:
+      return amount.format(metric.value) // in the company's amount unit
+  }
+}
+
+// "2026-09-30" -> "30 Sep 2026"
+export function formatDate(isoDate) {
+  if (!isoDate) return null
+  const [year, month, day] = isoDate.split('-').map(Number)
+  return new Date(year, month - 1, day).toLocaleDateString('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
+}

@@ -1,13 +1,52 @@
 import { Link, useParams } from 'react-router'
+import { api } from '../api/client.js'
+import { useApi } from '../api/useApi.js'
+import { DataStatusBadge, IndustryBadge } from '../components/Badges.jsx'
+import DataQuality from '../components/DataQuality.jsx'
+import { ErrorMessage, Loading } from '../components/Status.jsx'
 
-// Placeholder: the company page is built on Day 9.
+// One company: details, data limitations, Python-calculated metrics and
+// the sources of every figure.
 export default function CompanyPage() {
   const { ticker } = useParams()
+  // Both requests start at the same time; the page waits for both.
+  const { data, error, loading } = useApi(
+    () => Promise.all([api.getCompany(ticker), api.getMetrics(ticker)]),
+    [ticker],
+  )
+
   return (
     <div>
       <Link to="/" className="text-sm text-emerald-700 hover:underline">← All companies</Link>
-      <h1 className="mt-4 text-2xl font-semibold">{ticker}</h1>
-      <p className="mt-2 text-slate-500">Company details are coming next.</p>
+      <div className="mt-4">
+        {loading && <Loading text="Loading company…" />}
+        {error && <ErrorMessage error={error} />}
+        {data && <CompanyDetails company={data[0]} analysis={data[1]} />}
+      </div>
+    </div>
+  )
+}
+
+function CompanyDetails({ company, analysis }) {
+  return (
+    <div className="space-y-8">
+      <header>
+        <div className="flex flex-wrap items-center gap-2">
+          <h1 className="text-2xl font-semibold text-slate-900">{company.name}</h1>
+          <IndustryBadge type={company.industry_type} />
+          <DataStatusBadge status={company.data_status} />
+        </div>
+        <p className="mt-1 text-slate-500">
+          {company.cse_symbol} · {company.sector} · amounts in {company.unit}
+        </p>
+        <p className="mt-4 max-w-3xl text-slate-700">
+          {company.overview || (
+            <span className="italic text-slate-400">No company overview has been written yet.</span>
+          )}
+        </p>
+      </header>
+
+      <DataQuality items={analysis.missing_information} />
     </div>
   )
 }
