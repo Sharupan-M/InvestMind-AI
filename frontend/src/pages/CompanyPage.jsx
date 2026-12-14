@@ -3,6 +3,7 @@ import { api } from '../api/client.js'
 import { useApi } from '../api/useApi.js'
 import { DataStatusBadge, IndustryBadge } from '../components/Badges.jsx'
 import DataQuality from '../components/DataQuality.jsx'
+import MetricsTables from '../components/MetricsTable.jsx'
 import { ErrorMessage, Loading } from '../components/Status.jsx'
 
 // One company: details, data limitations, Python-calculated metrics and
@@ -47,6 +48,7 @@ function CompanyDetails({ company, analysis }) {
       </header>
 
       <DataQuality items={analysis.missing_information} />
+      <MetricsTables analysis={analysis} />
     </div>
   )
 }

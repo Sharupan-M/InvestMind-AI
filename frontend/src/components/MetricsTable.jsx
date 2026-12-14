@@ -1,0 +1,117 @@
+import { formatMetric } from '../utils/format.js'
+
+// The backend sends a flat list of MetricResults ("roe@9M Sep 2026", ...).
+// The page shows them as three tables: one row per metric, one column per
+// period (oldest first).
+const GROUPS = [
+  {
+    title: 'Reported figures',
+    description: 'Copied from the company reports.',
+    test: (m) => !m.formula,
+  },
+  {
+    title: 'Ratios',
+    description: 'Calculated by Python from the reported figures. Hover a value to see the formula.',
+    test: (m) => m.formula && !m.key.endsWith('_growth'),
+  },
+  {
+    title: 'Growth',
+    description: 'Compared with the same period one year earlier.',
+    test: (m) => m.key.endsWith('_growth'),
+  },
+]
+
+export default function MetricsTables({ analysis }) {
+  return (
+    <section className="space-y-6">
+      <h2 className="text-xl font-semibold text-slate-900">Financial figures</h2>
+      {GROUPS.map((group) => {
+        const metrics = analysis.metrics.filter(group.test)
+        if (metrics.length === 0) return null
+        return (
+          <MetricsTable key={group.title} group={group} metrics={metrics}
+            periods={analysis.periods} amountUnit={analysis.amount_unit} />
+        )
+      })}
+      <p className="text-xs text-slate-500">
+        — means the value could not be calculated; hover it to see why.
+        <span className="text-amber-600"> *</span> marks a value with a note, e.g. ROE and ROA for
+        part-year periods are not annualised.
+      </p>
+    </section>
+  )
+}
+
+function MetricsTable({ group, metrics, periods, amountUnit }) {
+  // Turn the flat list into rows: { key, label, byPeriod: { "9M Sep 2026": metric } }
+  const rows = []
+  for (const metric of metrics) {
+    let row = rows.find((r) => r.key === metric.key)
+    if (!row) {
+      row = { key: metric.key, label: metric.label, unit: metric.unit, byPeriod: {} }
+      rows.push(row)
+    }
+    row.byPeriod[metric.period] = metric
+  }
+
+  return (
+    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+      <div className="border-b border-slate-200 px-5 py-3">
+        <h3 className="font-semibold text-slate-900">{group.title}</h3>
+        <p className="text-sm text-slate-500">
+          {group.description}
+          {rows.some((r) => r.unit === 'lkr') && ` Amounts in ${amountUnit}.`}
+        </p>
+      </div>
+      <div className="overflow-x-auto">
+        {/* table-fixed + a set width for the first column keeps the period
+            columns lined up across all three tables. */}
+        <table className="w-full min-w-xl table-fixed text-sm">
+          <thead className="bg-slate-50 text-slate-600">
+            <tr>
+              <th scope="col" className="w-2/5 px-5 py-2 text-left font-medium">Metric</th>
+              {periods.map((p) => (
+                <th key={p.label} scope="col" className="px-5 py-2 text-right font-medium">
+                  <div className="whitespace-nowrap">{p.label}</div>
+                  <div className="text-xs font-normal text-slate-400">
+                    {p.months} months · {p.source.audited ? 'audited' : 'unaudited'}
+                  </div>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {rows.map((row) => (
+              <tr key={row.key}>
+                <th scope="row" className="px-5 py-2 text-left font-normal text-slate-700">
+                  {row.label}
+                </th>
+                {periods.map((p) => (
+                  <MetricCell key={p.label} metric={row.byPeriod[p.label]} />
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
+}
+
+function MetricCell({ metric }) {
+  if (!metric) return <td className="px-5 py-2 text-right text-slate-300">—</td>
+
+  const missing = metric.value === null
+  // Hover text: why a value is missing, or how it was calculated.
+  const hover = [metric.note, metric.formula].filter(Boolean).join('\n') || undefined
+
+  return (
+    <td title={hover}
+      className={`whitespace-nowrap px-5 py-2 text-right tabular-nums ${
+        missing ? 'cursor-help text-slate-400' : 'text-slate-900'
+      } ${!missing && metric.formula ? 'cursor-help' : ''}`}>
+      {metric.status === 'not_meaningful' ? 'n/m' : formatMetric(metric)}
+      {!missing && metric.note && <span className="text-amber-600">*</span>}
+    </td>
+  )
+}
