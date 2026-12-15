@@ -32,3 +32,12 @@ export function formatDate(isoDate) {
     year: 'numeric',
   })
 }
+
+const dateTime = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+})
+
+// "2026-12-12T10:33:40Z" -> "12 Dec 2026, 16:03" (in the viewer's time zone)
+export function formatDateTime(isoDateTime) {
+  return dateTime.format(new Date(isoDateTime))
+}

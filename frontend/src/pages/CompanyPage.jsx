@@ -46,6 +46,10 @@ function CompanyDetails({ company, analysis }) {
         <p className="mt-1 text-slate-500">
           {company.cse_symbol} · {company.sector} · amounts in {company.unit}
         </p>
+        <Link to={`/companies/${company.ticker}/analysis`}
+          className="mt-4 inline-flex rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-700">
+          AI analysis →
+        </Link>
         <p className="mt-4 max-w-3xl text-slate-700">
           {company.overview || (
             <span className="italic text-slate-400">No company overview has been written yet.</span>
