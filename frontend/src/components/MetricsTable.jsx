@@ -63,13 +63,17 @@ function MetricsTable({ group, metrics, periods, amountUnit }) {
           {rows.some((r) => r.unit === 'lkr') && ` Amounts in ${amountUnit}.`}
         </p>
       </div>
+      {periods.length > 1 && (
+        <p className="px-5 pt-2 text-xs text-slate-400 sm:hidden">Swipe sideways to see all periods →</p>
+      )}
       <div className="overflow-x-auto">
         {/* table-fixed + a set width for the first column keeps the period
-            columns lined up across all three tables. */}
+            columns lined up across all three tables. On phones the Metric
+            column stays in place (sticky) while the numbers scroll. */}
         <table className="w-full min-w-xl table-fixed text-sm">
           <thead className="bg-slate-50 text-slate-600">
             <tr>
-              <th scope="col" className="w-2/5 px-5 py-2 text-left font-medium">Metric</th>
+              <th scope="col" className="sticky left-0 z-10 max-sm:shadow-[1px_0_0_#e2e8f0] w-36 bg-slate-50 px-5 py-2 text-left font-medium sm:w-2/5">Metric</th>
               {periods.map((p) => (
                 <th key={p.label} scope="col" className="px-5 py-2 text-right font-medium">
                   <div className="whitespace-nowrap">{p.label}</div>
@@ -83,7 +87,7 @@ function MetricsTable({ group, metrics, periods, amountUnit }) {
           <tbody className="divide-y divide-slate-100">
             {rows.map((row) => (
               <tr key={row.key}>
-                <th scope="row" className="px-5 py-2 text-left font-normal text-slate-700">
+                <th scope="row" className="sticky left-0 z-10 max-sm:shadow-[1px_0_0_#e2e8f0] bg-white px-5 py-2 text-left font-normal text-slate-700">
                   {row.label}
                 </th>
                 {periods.map((p) => (

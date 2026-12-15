@@ -1,12 +1,7 @@
-import { Link } from 'react-router'
+import { NotFound } from '../components/Status.jsx'
 
 export default function NotFoundPage() {
   return (
-    <div className="text-center py-16">
-      <h1 className="text-2xl font-semibold">Page not found</h1>
-      <Link to="/" className="mt-4 inline-block text-emerald-700 hover:underline">
-        Back to companies
-      </Link>
-    </div>
+    <NotFound title="Page not found" message="There is no page at this address." />
   )
 }

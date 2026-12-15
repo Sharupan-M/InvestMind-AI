@@ -5,7 +5,7 @@ import { useApi } from '../api/useApi.js'
 import ReportView from '../components/analysis/ReportView.jsx'
 import RunButton from '../components/analysis/RunButton.jsx'
 import RunHistory from '../components/analysis/RunHistory.jsx'
-import { ErrorMessage, Loading } from '../components/Status.jsx'
+import { ErrorMessage, Loading, NotFound } from '../components/Status.jsx'
 
 // AI analysis for one company: run a new analysis, browse saved runs and
 // read the selected report. The selected run is kept in the address
@@ -38,7 +38,7 @@ export default function AnalysisPage() {
     }
   }
 
-  if (company.error) return <ErrorMessage error={company.error} />
+  if (company.error) return <ErrorMessage error={company.error} onRetry={company.reload} />
 
   return (
     <div>
@@ -58,7 +58,7 @@ export default function AnalysisPage() {
           {runError && <ErrorMessage error={runError} />}
           <div>
             <h2 className="mb-2 text-sm font-semibold text-slate-700">Saved runs</h2>
-            {history.error && <ErrorMessage error={history.error} />}
+            {history.error && <ErrorMessage error={history.error} onRetry={history.reload} />}
             {history.data
               ? <RunHistory runs={history.data} selectedId={selectedId} onSelect={selectRun} />
               : history.loading && <Loading />}
@@ -66,7 +66,7 @@ export default function AnalysisPage() {
         </aside>
 
         <section>
-          {selectedId ? <SavedReport id={selectedId} /> : !history.loading && (
+          {selectedId ? <SavedReport id={selectedId} ticker={ticker} /> : !history.loading && (
             <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-slate-500">
               {running
                 ? 'The analysis is running. The result will appear here when the Judge has finished.'
@@ -79,9 +79,18 @@ export default function AnalysisPage() {
   )
 }
 
-function SavedReport({ id }) {
-  const { data, error, loading } = useApi(() => api.getResearch(id), [id])
+function SavedReport({ id, ticker }) {
+  const { data, error, loading, reload } = useApi(() => api.getResearch(id), [id])
   if (loading) return <Loading text="Loading report…" />
-  if (error) return <ErrorMessage error={error} />
+  if (error) return <ErrorMessage error={error} onRetry={reload} />
+  // A run id in the address could belong to another company (e.g. an
+  // edited link); never show one company's report on another's page.
+  const runTicker = data.report.judge.ticker
+  if (runTicker.toUpperCase() !== ticker.toUpperCase()) {
+    return (
+      <NotFound title="Run not found"
+        message={`Saved run ${id} belongs to ${runTicker}, not ${ticker}.`} />
+    )
+  }
   return <ReportView saved={data} />
 }

@@ -45,7 +45,7 @@ export default function MetricChart({ title, rows, unit, amountUnit, note }) {
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={rows} margin={{ top: 20, right: 8, bottom: 0, left: 8 }}>
               <CartesianGrid vertical={false} stroke={GRID} />
-              <XAxis dataKey="period" tickLine={false} axisLine={{ stroke: GRID }} height={40}
+              <XAxis dataKey="period" tickLine={false} axisLine={{ stroke: GRID }} height={52} interval={0}
                 tick={<PeriodTick missingPeriods={missingPeriods} />} />
               <YAxis tickFormatter={formatTick} tickLine={false} axisLine={false} width={80}
                 tick={{ fill: TEXT_SECONDARY, fontSize: 12 }} />
@@ -84,13 +84,16 @@ function BarLabel({ x, y, width, value, text }) {
 }
 
 // The period name under each bar, plus "n/a" when that period has no value,
-// so an empty slot is never mistaken for zero.
+// so an empty slot is never mistaken for zero. The name is split over two
+// lines ("9M" / "Sep 2025") so every period fits, even on a phone.
 function PeriodTick({ x, y, payload, missingPeriods }) {
   const missing = missingPeriods.has(payload.value)
+  const [length, ...rest] = String(payload.value).split(' ')
   return (
     <text x={x} y={y + 12} textAnchor="middle" fill={TEXT_SECONDARY} fontSize={12}>
-      {payload.value}
-      {missing && <tspan x={x} dy={15} fontSize={11} fontStyle="italic">n/a (missing data)</tspan>}
+      <tspan x={x}>{rest.length ? length : payload.value}</tspan>
+      {rest.length > 0 && <tspan x={x} dy={14}>{rest.join(' ')}</tspan>}
+      {missing && <tspan x={x} dy={14} fontSize={11} fontStyle="italic">n/a (missing data)</tspan>}
     </text>
   )
 }

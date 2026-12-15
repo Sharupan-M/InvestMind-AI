@@ -6,7 +6,7 @@ import { ErrorMessage, Loading } from '../components/Status.jsx'
 
 // Home page: one card per company, from GET /api/companies.
 export default function CompaniesPage() {
-  const { data: companies, error, loading } = useApi(() => api.listCompanies(), [])
+  const { data: companies, error, loading, reload } = useApi(() => api.listCompanies(), [])
 
   return (
     <div>
@@ -18,7 +18,7 @@ export default function CompaniesPage() {
 
       <div className="mt-6">
         {loading && <Loading text="Loading companies…" />}
-        {error && <ErrorMessage error={error} />}
+        {error && <ErrorMessage error={error} onRetry={reload} />}
         {companies?.length === 0 && (
           <p className="text-slate-500">No companies yet. Add a data file in backend/datasets/companies/.</p>
         )}

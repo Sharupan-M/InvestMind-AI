@@ -17,7 +17,7 @@ const ChartsSection = lazy(() => import('../components/ChartsSection.jsx'))
 export default function CompanyPage() {
   const { ticker } = useParams()
   // Both requests start at the same time; the page waits for both.
-  const { data, error, loading } = useApi(
+  const { data, error, loading, reload } = useApi(
     () => Promise.all([api.getCompany(ticker), api.getMetrics(ticker)]),
     [ticker],
   )
@@ -27,7 +27,7 @@ export default function CompanyPage() {
       <Link to="/" className="text-sm text-emerald-700 hover:underline">← All companies</Link>
       <div className="mt-4">
         {loading && <Loading text="Loading company…" />}
-        {error && <ErrorMessage error={error} />}
+        {error && <ErrorMessage error={error} onRetry={reload} />}
         {data && <CompanyDetails company={data[0]} analysis={data[1]} />}
       </div>
     </div>
