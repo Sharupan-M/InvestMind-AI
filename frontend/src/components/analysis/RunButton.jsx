@@ -24,8 +24,8 @@ export default function RunButton({ running, onRun }) {
       </button>
       {running ? (
         <div className="mt-3 text-sm text-slate-600" role="status">
-          <p className="flex items-center gap-2">
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-300 border-t-emerald-600" />
+          <p className="flex items-start gap-2">
+            <span className="h-4 w-4 shrink-0 animate-spin rounded-full border-2 border-slate-300 border-t-emerald-600" />
             {seconds}s: the Bull Analyst, the Bear Analyst and then the Judge are working.
           </p>
           <p className="mt-1 text-xs text-slate-500">

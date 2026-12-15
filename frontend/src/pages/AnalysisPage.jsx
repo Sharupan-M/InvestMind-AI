@@ -68,7 +68,9 @@ export default function AnalysisPage() {
         <section>
           {selectedId ? <SavedReport id={selectedId} /> : !history.loading && (
             <p className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-slate-500">
-              Run an analysis to see the Bull and Bear cases and the Judge's verdict.
+              {running
+                ? 'The analysis is running. The result will appear here when the Judge has finished.'
+                : "Run an analysis to see the Bull and Bear cases and the Judge's verdict."}
             </p>
           )}
         </section>
