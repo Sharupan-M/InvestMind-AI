@@ -4,7 +4,7 @@
   "name": "Commercial Bank of Ceylon PLC",
   "sector": "Banking",
   "industry_type": "bank",
-  "overview": "",
+  "overview": "Commercial Bank of Ceylon PLC is a bank. Its Group results are reported in five operating segments: Personal Banking, Corporate Banking, International Operations, Dealing/Treasury, and NBFI, Real Estate & Services. (Source: operating segments note, Interim Financial Statements for the nine months ended 30 September 2026, PDF page 22.)",
   "currency": "LKR",
   "unit": "LKR thousands",
   "data_status": "draft",
@@ -17,7 +17,7 @@
       "source": {
         "document": "Commercial Bank of Ceylon PLC Interim Financial Statements, nine months ended 30 September 2025 (comparative column) (file 369_1762944976777.pdf)",
         "url": null,
-        "pages": "6",
+        "pages": "5",
         "published_date": null,
         "collected_date": "2026-12-08",
         "audited": false,
@@ -45,7 +45,7 @@
       "source": {
         "document": "Commercial Bank of Ceylon PLC Interim Financial Statements, nine months ended 30 September 2025 (file 369_1762944976777.pdf)",
         "url": null,
-        "pages": "6, 10-11, 21, 27",
+        "pages": "5, 9-10, 20, 26",
         "published_date": null,
         "collected_date": "2026-12-08",
         "audited": false,

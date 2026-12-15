@@ -142,6 +142,25 @@ cd backend
 python -m scripts.show_metrics DIAL
 ```
 
+### Check figures against the source PDFs
+
+Every period's `source` names its PDF file and pages. This script reads each
+PDF and looks for every figure in it (macOS only: it uses the built-in PDFKit
+through `scripts/pdf_text.swift`, so nothing extra to install). The PDFs are
+not stored in the project.
+
+```bash
+cd backend
+python -m scripts.check_sources                     # all companies
+python -m scripts.check_sources COMB --reports-dir ~/Downloads/cse-reports
+```
+
+Each figure is marked `ok` (printed on the stated page), `see notes` (added
+up or restated, as explained in the period's notes), `OTHER PAGE` (check the
+page reference) or `NOT FOUND` (check it by hand). It is a data-entry aid,
+not proof: change `data_status` to `verified` only after checking the figures
+yourself.
+
 ## Run the Bull and Bear analysts
 
 Makes two real Gemini calls. Every point must cite metric ids calculated by
