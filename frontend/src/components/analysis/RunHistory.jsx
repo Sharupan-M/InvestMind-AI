@@ -1,5 +1,5 @@
 import { formatDateTime } from '../../utils/format.js'
-import { VERDICT } from './verdict.js'
+import { VERDICT } from './labels.js'
 
 // The saved runs for one company, newest first. Clicking one shows it.
 export default function RunHistory({ runs, selectedId, onSelect }) {

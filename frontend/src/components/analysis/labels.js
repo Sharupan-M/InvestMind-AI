@@ -1,4 +1,6 @@
-// Plain-language text for the Judge's verdicts. The verdict says which case
+// Plain-language labels for the analysis.
+//
+// The Judge's verdicts. The verdict says which case
 // the DATA supports better; it is never advice to buy, sell or hold.
 export const VERDICT = {
   bull_case_stronger: {
@@ -17,4 +19,11 @@ export const VERDICT = {
     short: 'Insufficient evidence',
     long: 'There is not enough evidence to judge',
   },
+}
+
+// Identity colours (blue / orange), deliberately not green / red: the two
+// analysts are two sides of an argument, not "good" and "bad".
+export const ROLE = {
+  bull: { name: 'Bull Analyst', marker: 'bg-[#257de0]', tagline: 'The case for' },
+  bear: { name: 'Bear Analyst', marker: 'bg-[#f47230]', tagline: 'The case against' },
 }

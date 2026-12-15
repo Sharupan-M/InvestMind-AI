@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { api } from '../api/client.js'
 import { useApi } from '../api/useApi.js'
+import ReportView from '../components/analysis/ReportView.jsx'
 import RunButton from '../components/analysis/RunButton.jsx'
 import RunHistory from '../components/analysis/RunHistory.jsx'
 import { ErrorMessage, Loading } from '../components/Status.jsx'
@@ -80,5 +81,5 @@ function SavedReport({ id }) {
   const { data, error, loading } = useApi(() => api.getResearch(id), [id])
   if (loading) return <Loading text="Loading report…" />
   if (error) return <ErrorMessage error={error} />
-  return <pre className="overflow-auto text-xs">{JSON.stringify(data.report.judge.verdict)}</pre>
+  return <ReportView saved={data} />
 }
