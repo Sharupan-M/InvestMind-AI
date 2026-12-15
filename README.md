@@ -7,14 +7,43 @@ balanced, evidence-based research report.
 
 > Educational project. Not investment advice.
 
-**Status:** in development (backend foundation).
+**Status:** working end to end (company data, charts, AI analysis, saved
+history); final polish in progress.
+
+## What it does
+
+- **Company pages:** the figures copied from each company's reports, ratios
+  and growth **calculated in Python** (never by the AI), charts that compare
+  only periods of the same length, and the source document for every number.
+- **Data limitations shown up front:** draft or unverified data, unaudited or
+  part-year periods, and missing figures are listed before any analysis.
+- **AI analysis:** a Bull Analyst and a Bear Analyst each build a case, and
+  every point must cite the calculated figures it relies on. Python checks
+  each citation and rejects points with unknown figures or numbers that don't
+  match. A Judge then weighs both cases.
+- **No buy/sell advice:** the Judge says which case the data supports better
+  (or that the evidence is insufficient), never buy, sell or hold. The app
+  caps the Judge's confidence when the data is draft, unaudited or part-year,
+  and flags recommendation-style language.
+- **Saved history:** every run is stored in SQLite and can be reopened or
+  shared by link.
+
+## Screenshots
+
+| Companies | Company page |
+|---|---|
+| ![Company list](docs/screenshots/companies.png) | ![Company page with data limitations and charts](docs/screenshots/company.png) |
+
+| AI analysis | On a phone |
+|---|---|
+| ![Judge verdict with cited evidence](docs/screenshots/analysis.png) | ![Company page on a 390 px wide screen](docs/screenshots/mobile-charts.png) |
 
 ## Tech stack
 
 - **Backend:** Python, FastAPI, Pydantic, Pandas, SQLAlchemy + SQLite
 - **AI:** Google Gemini API
-- **Frontend:** React, Vite, Tailwind CSS, Recharts (planned)
-- **Testing:** Pytest
+- **Frontend:** React, Vite, Tailwind CSS, React Router, Recharts
+- **Testing:** Pytest (backend), oxlint (frontend)
 
 ## Backend setup
 
@@ -142,4 +171,12 @@ python -m scripts.run_research COMB
 ```bash
 cd backend
 pytest
+```
+
+Frontend checks:
+
+```bash
+cd frontend
+npm run lint     # code checks
+npm run build    # make sure the production build works
 ```
