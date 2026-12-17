@@ -31,13 +31,19 @@ history all work end to end. See the [demo script](docs/DEMO.md) for a
 
 ## Screenshots
 
+**AI research in point form:** the Judge's takeaways, key findings and both
+cases as short bullets; click any point to see its detail and the figures
+behind it.
+
+![AI research for Hayleys: verdict, takeaways, key findings, Bull and Bear points](docs/screenshots/analysis.png)
+
+| Live agents | On a phone |
+|---|---|
+| ![Agent timeline while an analysis runs](docs/screenshots/live-agents.png) | ![AI research on a 390 px wide screen](docs/screenshots/mobile-analysis.png) |
+
 | Companies | Company page |
 |---|---|
-| ![Company list](docs/screenshots/companies.png) | ![Company page with data limitations and charts](docs/screenshots/company.png) |
-
-| AI analysis | On a phone |
-|---|---|
-| ![Judge verdict with cited evidence](docs/screenshots/analysis.png) | ![Company page on a 390 px wide screen](docs/screenshots/mobile-charts.png) |
+| ![Company list with the latest AI verdicts](docs/screenshots/companies.png) | ![Company page with key figures, data notes and charts](docs/screenshots/company.png) |
 
 **A bank:** COMB is analysed with bank ratios (loan and deposit growth,
 capital ratio, cost to income) instead of the ones used for other companies.
@@ -74,12 +80,16 @@ flowchart LR
 2. **Metrics:** Python (Pandas) calculates ratios and growth. Every result
    has an id such as `net_profit_margin@9M Sep 2026` and a status:
    reported, calculated, missing data or not meaningful.
-3. **Bull and Bear:** each analyst gets the same metrics and must cite metric
-   ids for every point. Python rejects points with unknown ids, missing
-   values or numbers that don't match the cited values.
-4. **Judge:** weighs the accepted points only. Python then caps its
-   confidence according to data quality and flags recommendation language.
-5. **Saved runs:** the whole report is stored as JSON in SQLite, so a run can
+3. **Bull and Bear:** each analyst gets the same metrics and writes each
+   point as a short headline plus detail, citing metric ids. Python rejects
+   points with unknown ids, missing values or numbers that don't match the
+   cited values (in the headline or the detail).
+4. **Judge:** weighs the accepted points only and gives three to five short
+   takeaways. Python then caps its confidence according to data quality and
+   flags recommendation language.
+5. **Live progress:** the website starts the analysis as a background job and
+   shows each step (Python, Bull, Bear, Judge) as it happens.
+6. **Saved runs:** the whole report is stored as JSON in SQLite, so a run can
    be reopened exactly as it was produced.
 
 ### Project structure
@@ -180,7 +190,10 @@ Other commands: `npm run build` (production build into `frontend/dist`) and
 | GET | `/api/companies` | All companies (ticker, name, sector, latest period, data status) |
 | GET | `/api/companies/{ticker}` | One company with every reported figure and its source |
 | GET | `/api/companies/{ticker}/metrics` | Ratios and growth calculated by Python, plus missing information |
-| POST | `/api/companies/{ticker}/research` | Runs Bull, Bear and Judge (three Gemini calls, usually 30-120 s) and saves the result |
+| POST | `/api/companies/{ticker}/research/jobs` | Starts an analysis in the background and returns a job at once (202); used by the website |
+| GET | `/api/research/jobs/{job_id}` | Live progress of a job: each step (Python, Bull, Bear, Judge, save) with its status and result |
+| GET | `/api/companies/{ticker}/research/job` | The job running for this company right now, or `null` |
+| POST | `/api/companies/{ticker}/research` | Runs Bull, Bear and Judge in one request (three Gemini calls, 1-4 minutes) and saves the result |
 | GET | `/api/companies/{ticker}/research` | The company's saved research runs, newest first |
 | GET | `/api/research/{id}` | One saved report, exactly as produced (no AI call) |
 
@@ -188,7 +201,7 @@ Errors always return `{"detail": "..."}`:
 
 | Status | When |
 |---|---|
-| 404 | Unknown or invalid ticker, or unknown saved research id |
+| 404 | Unknown or invalid ticker, unknown saved research id, or unknown job (jobs are kept in memory and forgotten when the server restarts) |
 | 500 | A company data file is invalid (details in the server log) |
 | 502 | Gemini failed or returned an unusable answer; try again |
 | 503 | Gemini is not configured in `backend/.env` |
@@ -198,7 +211,7 @@ Try it with the server running:
 ```bash
 curl http://localhost:8000/api/companies
 curl http://localhost:8000/api/companies/DIAL/metrics
-curl -X POST http://localhost:8000/api/companies/DIAL/research
+curl -X POST http://localhost:8000/api/companies/DIAL/research/jobs   # then GET /api/research/jobs/<id>
 ```
 
 Or use the "Try it out" buttons at http://localhost:8000/docs.

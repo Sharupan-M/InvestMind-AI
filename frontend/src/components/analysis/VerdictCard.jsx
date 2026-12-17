@@ -1,4 +1,4 @@
-import { CheckIcon, ScaleIcon } from '../icons.jsx'
+import { ScaleIcon } from '../icons.jsx'
 import { Card, Expandable } from '../ui.jsx'
 import { RejectedPoints, Warnings } from './Notices.jsx'
 import Point from './Point.jsx'
@@ -27,8 +27,10 @@ export function VerdictCard({ judge }) {
         {judge.takeaways?.length > 0 ? (
           <ul className="space-y-2.5">
             {judge.takeaways.map((t) => (
+              // Neutral bullets: a tick would suggest "good", but takeaways
+              // cover risks too.
               <li key={t} className="flex gap-3 text-[15px] leading-snug text-slate-800">
-                <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand" />{t}
+                <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-sm bg-brand" />{t}
               </li>
             ))}
           </ul>
@@ -76,9 +78,9 @@ function Reason({ title, marker, children }) {
 function ConfidenceMeter({ level }) {
   const filled = LEVELS.indexOf(level) + 1
   return (
-    <div className="text-right" title="Capped by data quality: draft, unaudited or part-year data cannot give high confidence">
+    <div className="sm:text-right" title="Capped by data quality: draft, unaudited or part-year data cannot give high confidence">
       <p className="text-xs text-slate-500">Confidence</p>
-      <div className="mt-1 flex items-center justify-end gap-2">
+      <div className="mt-1 flex items-center gap-2 sm:justify-end">
         <span className="flex gap-1" aria-hidden="true">
           {LEVELS.map((l, i) => (
             <span key={l} className={`h-2 w-6 rounded-full ${i < filled ? 'bg-ink' : 'bg-slate-200'}`} />

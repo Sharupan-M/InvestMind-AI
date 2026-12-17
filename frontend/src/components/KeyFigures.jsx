@@ -45,7 +45,7 @@ function Comparison({ growth, before, previous }) {
     return (
       <p className="mt-3 flex items-center gap-1.5 whitespace-nowrap text-xs text-slate-600"
         title={`${growth.label}: compared with the same period one year earlier`}>
-        <Icon className="h-3.5 w-3.5 text-slate-500" />
+        <Icon className="h-3.5 w-3.5 shrink-0 text-slate-500" />
         <span className="font-medium tabular-nums text-ink">
           {growth.value > 0 ? '+' : ''}{formatMetric(growth)}
         </span>

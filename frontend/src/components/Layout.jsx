@@ -2,7 +2,7 @@ import { Link, NavLink, Outlet } from 'react-router'
 import { LogoMark } from './icons.jsx'
 
 function navClass({ isActive }) {
-  return `rounded-md px-3 py-1.5 text-sm transition ${
+  return `whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm transition sm:px-3 ${
     isActive ? 'bg-slate-100 font-medium text-ink' : 'text-slate-500 hover:text-ink'
   }`
 }
@@ -12,10 +12,10 @@ export default function Layout() {
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-          <Link to="/" className="flex items-center gap-2.5">
-            <LogoMark />
-            <span className="text-[17px] font-semibold tracking-tight text-ink">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4 sm:px-6">
+          <Link to="/" className="flex shrink-0 items-center gap-2.5">
+            <LogoMark className="h-7 w-7 sm:h-8 sm:w-8" />
+            <span className="whitespace-nowrap text-[17px] font-semibold tracking-tight text-ink">
               InvestMind <span className="text-brand">AI</span>
             </span>
           </Link>

@@ -136,12 +136,12 @@ function CompanyTable({ companies }) {
       <table className="w-full text-sm">
         <thead className="border-b border-slate-100 bg-slate-50/60 text-left text-xs font-medium uppercase tracking-wide text-slate-500">
           <tr>
-            <th scope="col" className="px-6 py-3">Company</th>
+            <th scope="col" className="px-4 py-3 sm:px-6">Company</th>
             <th scope="col" className="hidden px-6 py-3 md:table-cell">Sector</th>
             <th scope="col" className="hidden px-6 py-3 sm:table-cell">Latest period</th>
             <th scope="col" className="hidden px-6 py-3 lg:table-cell">Data</th>
-            <th scope="col" className="px-6 py-3">Latest AI verdict</th>
-            <th scope="col" className="w-10 px-4 py-3"><span className="sr-only">Open</span></th>
+            <th scope="col" className="px-4 py-3 sm:px-6">Latest AI verdict</th>
+            <th scope="col" className="hidden w-10 px-4 py-3 sm:table-cell"><span className="sr-only">Open</span></th>
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-100">
@@ -159,17 +159,17 @@ function CompanyRow({ company }) {
     // The whole row is clickable; the name is also a real link for
     // keyboard and screen-reader users.
     <tr onClick={() => navigate(to)} className="group cursor-pointer transition hover:bg-slate-50/80">
-      <td className="px-6 py-4">
+      <td className="px-4 py-4 sm:px-6">
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[11px] font-bold text-slate-600">
+          <span className="hidden h-9 w-9 shrink-0 sm:flex items-center justify-center rounded-lg bg-slate-100 text-[11px] font-bold text-slate-600">
             {company.ticker}
           </span>
           <div className="min-w-0">
             <Link to={to} onClick={(e) => e.stopPropagation()}
-              className="block truncate font-semibold text-ink hover:text-brand">
+              className="block font-semibold text-ink hover:text-brand">
               {company.name}
             </Link>
-            <span className="flex items-center gap-2 text-xs text-slate-500">
+            <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
               {company.cse_symbol} <IndustryBadge type={company.industry_type} />
             </span>
           </div>
@@ -181,8 +181,8 @@ function CompanyRow({ company }) {
         <span className="block text-xs text-slate-500">{company.period_count} periods</span>
       </td>
       <td className="hidden px-6 py-4 lg:table-cell"><DataStatusBadge status={company.data_status} /></td>
-      <td className="px-6 py-4"><LatestVerdict ticker={company.ticker} /></td>
-      <td className="px-4 py-4 text-slate-300 group-hover:text-slate-500">
+      <td className="px-4 py-4 sm:px-6"><LatestVerdict ticker={company.ticker} /></td>
+      <td className="hidden px-4 py-4 text-slate-300 group-hover:text-slate-500 sm:table-cell">
         <ChevronRightIcon className="h-4 w-4" />
       </td>
     </tr>
