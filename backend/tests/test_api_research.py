@@ -161,3 +161,21 @@ def test_news_is_saved_with_the_run():
     item = saved["report"]["news"]["items"][0]
     assert item["text"] == "Test Company opened a new factory."
     assert item["sources"][0]["uri"] == "https://example.lk/a"
+
+
+def test_company_news_comes_from_the_latest_run_with_news():
+    assert client.get("/api/companies/TESTCO/news").json() is None  # no run yet
+
+    use_llm(FakeLLM())
+    run_id = client.post("/api/companies/TESTCO/research").json()["id"]
+
+    news = client.get("/api/companies/TESTCO/news").json()
+    assert news["run_id"] == run_id
+    assert news["news"]["items"][0]["id"] == "news:1"
+
+    feed = client.get("/api/news").json()
+    assert [entry["ticker"] for entry in feed] == ["TESTCO"]
+
+
+def test_news_for_an_unknown_company_is_404():
+    assert client.get("/api/companies/NOPE/news").status_code == 404

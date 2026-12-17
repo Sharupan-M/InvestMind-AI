@@ -70,3 +70,13 @@ class NewsDigest(BaseModel):
 
     def get(self, news_id: str) -> NewsItem | None:
         return next((item for item in self.items if item.id == news_id), None)
+
+
+class CompanyNews(BaseModel):
+    """The news found by a company's most recent analysis that searched
+    for news. Read from the saved run: no new search is made."""
+    ticker: str
+    company_name: str
+    run_id: int
+    created_at: datetime
+    news: NewsDigest
