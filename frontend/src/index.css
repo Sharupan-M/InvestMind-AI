@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Dark mode is switched by a "dark" class on <html> (see src/theme.js), not
+   only by the operating system, so the theme button can override it. */
+@custom-variant dark (&:where(.dark, .dark *));
+
 /* Design tokens for the whole app ("clean light fintech").
    The system font stack gives SF Pro on Mac and Segoe UI on Windows:
    professional, and nothing to download. */
@@ -18,6 +22,56 @@
   --color-bear: #f47230;
 }
 
+/* Dark theme. Instead of adding a dark: version of every class, the dark
+   theme swaps the colours the classes point to: "white" becomes the card
+   colour, the slate scale is reversed, and "ink" (headings, primary
+   buttons) becomes near-white. Every component follows automatically. */
+.dark {
+  color-scheme: dark;
+  --color-white: #111827;
+  --color-slate-50: #0b0f19;
+  --color-slate-100: #1a2232;
+  --color-slate-200: #263043;
+  --color-slate-300: #3a465c;
+  --color-slate-400: #66748b;
+  --color-slate-500: #8e9bb0;
+  --color-slate-600: #a9b4c6;
+  --color-slate-700: #c7d0dd;
+  --color-slate-800: #dde3ec;
+  --color-slate-900: #eef2f7;
+  --color-ink: #f1f5f9;
+
+  /* Lighter accents for dark surfaces (validated: inside the dark lightness
+     band, >= 5:1 contrast on cards, Bull/Bear still apart for colour blindness). */
+  --color-brand: #7c83f6;
+  --color-brand-dark: #8b93ff;
+  --color-bull: #3b8fe8;
+  --color-bear: #e9793e;
+
+  /* Status colours: dark tinted backgrounds, light text. */
+  --color-amber-50: #221a0a;
+  --color-amber-200: #5c4512;
+  --color-amber-500: #f0b43c;
+  --color-amber-600: #e9a93a;
+  --color-amber-700: #f2c56b;
+  --color-amber-800: #f6d48e;
+  --color-amber-900: #fae3b3;
+  --color-emerald-50: #0a2219;
+  --color-emerald-600: #34c48b;
+  --color-emerald-700: #5fd8a6;
+  --color-red-50: #2a1114;
+  --color-red-100: #3a161b;
+  --color-red-200: #5a1f26;
+  --color-red-300: #8a3039;
+  --color-red-600: #f06b6b;
+  --color-red-800: #fca5a5;
+  --color-indigo-50: #1b1d3f;
+  --color-indigo-600: #8b93ff;
+  --color-indigo-700: #b4b9ff;
+
+  --logo-bg: #1f2a40;
+}
+
 @layer base {
   html {
     -webkit-font-smoothing: antialiased;
@@ -25,6 +79,8 @@
   }
   body {
     @apply bg-slate-50 text-slate-700;
+    /* Figures line up in columns, as in financial software. */
+    font-variant-numeric: tabular-nums;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-brand;

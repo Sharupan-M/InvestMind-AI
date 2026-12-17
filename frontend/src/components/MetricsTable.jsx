@@ -70,7 +70,7 @@ function MetricsTable({ group, metrics, periods, amountUnit }) {
         <table className="w-full min-w-xl table-fixed text-sm">
           <thead className="bg-slate-50/60 text-xs uppercase tracking-wide text-slate-500">
             <tr>
-              <th scope="col" className="sticky left-0 z-10 max-sm:shadow-[1px_0_0_#e2e8f0] w-36 bg-slate-50 px-6 py-2.5 text-left font-medium sm:w-2/5">Metric</th>
+              <th scope="col" className="sticky left-0 z-10 max-sm:shadow-[1px_0_0_var(--color-slate-200)] w-36 bg-slate-50 px-6 py-2.5 text-left font-medium sm:w-2/5">Metric</th>
               {periods.map((p) => (
                 <th key={p.label} scope="col" className="px-6 py-2.5 text-right font-medium">
                   <div className="whitespace-nowrap text-slate-700 normal-case tracking-normal">{p.label}</div>
@@ -84,7 +84,7 @@ function MetricsTable({ group, metrics, periods, amountUnit }) {
           <tbody className="divide-y divide-slate-100">
             {rows.map((row) => (
               <tr key={row.key} className="hover:bg-slate-50/60">
-                <th scope="row" className="sticky left-0 z-10 max-sm:shadow-[1px_0_0_#e2e8f0] bg-white px-6 py-2.5 text-left font-normal text-slate-700">
+                <th scope="row" className="sticky left-0 z-10 max-sm:shadow-[1px_0_0_var(--color-slate-200)] bg-white px-6 py-2.5 text-left font-normal text-slate-700">
                   {row.label}
                 </th>
                 {periods.map((p) => (

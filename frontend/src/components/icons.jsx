@@ -36,6 +36,20 @@ export const CpuIcon = (p) => (
 export const DatabaseIcon = (p) => (
   <Icon {...p}><ellipse cx="12" cy="5" rx="8" ry="3" /><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5" /><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" /></Icon>
 )
+export const SunIcon = (p) => (
+  <Icon {...p}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></Icon>
+)
+export const MoonIcon = (p) => <Icon {...p}><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" /></Icon>
+export const SearchIcon = (p) => <Icon {...p}><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></Icon>
+export const NewsIcon = (p) => (
+  <Icon {...p}><path d="M4 5h13v14a2 2 0 002 2H6a2 2 0 01-2-2z" /><path d="M17 9h3v10a2 2 0 01-2 2M8 9h5M8 13h5M8 17h3" /></Icon>
+)
+export const ExternalLinkIcon = (p) => (
+  <Icon {...p}><path d="M14 4h6v6M20 4l-9 9" /><path d="M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" /></Icon>
+)
+export const GlobeIcon = (p) => (
+  <Icon {...p}><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18" /></Icon>
+)
 export const ShieldCheckIcon = (p) => (
   <Icon {...p}><path d="M12 3l8 3v6c0 4.5-3.4 8.4-8 9-4.6-.6-8-4.5-8-9V6z" /><path d="M8.5 12l2.5 2.5 4.5-5" /></Icon>
 )
@@ -51,7 +65,7 @@ export function Spinner({ className = 'h-4 w-4' }) {
 export function LogoMark({ className = 'h-8 w-8' }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden="true">
-      <rect width="32" height="32" rx="8" fill="#0b1220" />
+      <rect width="32" height="32" rx="8" style={{ fill: 'var(--logo-bg, #0b1220)' }} />
       <rect x="8" y="17" width="4" height="7" rx="1" fill="#a5b4fc" />
       <rect x="14" y="12" width="4" height="12" rx="1" fill="#818cf8" />
       <rect x="20" y="7" width="4" height="17" rx="1" fill="#ffffff" />
