@@ -57,7 +57,7 @@ def research_company(ticker: str,
                      db: Session = Depends(get_db)) -> SavedResearch:
     """Run the Bull Analyst, the Bear Analyst and the Judge, and save the result.
 
-    Makes three Gemini calls and usually takes 30-120 seconds. It is a POST
+    Makes three Gemini calls and usually takes 1-4 minutes. It is a POST
     because every run produces a new analysis. The result is research, not
     investment advice.
     """

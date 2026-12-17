@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router'
 import { api } from '../api/client.js'
 import { useApi } from '../api/useApi.js'
@@ -13,8 +13,14 @@ import { ErrorMessage, Loading, NotFound } from '../components/Status.jsx'
 export default function AnalysisPage() {
   const { ticker } = useParams()
   const [searchParams, setSearchParams] = useSearchParams()
-  const [running, setRunning] = useState(false)
-  const [runError, setRunError] = useState(null)
+  // An analysis takes minutes, and the user may open another company's
+  // analysis meanwhile (same page component, new ticker). So the running
+  // state and any error remember which company they belong to.
+  const [runningFor, setRunningFor] = useState(null)
+  const [runError, setRunError] = useState(null) // { ticker, error }
+  const currentTicker = useRef(ticker)
+  useEffect(() => { currentTicker.current = ticker }, [ticker])
+  const running = runningFor === ticker
 
   const company = useApi(() => api.getCompany(ticker), [ticker])
   const history = useApi(() => api.listResearch(ticker), [ticker])
@@ -25,16 +31,21 @@ export default function AnalysisPage() {
   const selectRun = (id) => setSearchParams({ run: String(id) })
 
   async function runAnalysis() {
-    setRunning(true)
+    const runTicker = ticker
+    setRunningFor(runTicker)
     setRunError(null)
     try {
-      const saved = await api.runResearch(ticker)
-      history.reload()
-      selectRun(saved.id)
+      const saved = await api.runResearch(runTicker)
+      // Only jump to the new report if the user is still on this company;
+      // otherwise it simply appears in that company's saved runs.
+      if (currentTicker.current === runTicker) {
+        history.reload()
+        selectRun(saved.id)
+      }
     } catch (error) {
-      setRunError(error)
+      setRunError({ ticker: runTicker, error })
     } finally {
-      setRunning(false)
+      setRunningFor((current) => (current === runTicker ? null : current))
     }
   }
 
@@ -55,7 +66,7 @@ export default function AnalysisPage() {
       <div className="mt-6 grid gap-6 lg:grid-cols-[16rem_1fr]">
         <aside className="space-y-4">
           <RunButton running={running} onRun={runAnalysis} />
-          {runError && <ErrorMessage error={runError} />}
+          {runError?.ticker === ticker && <ErrorMessage error={runError.error} />}
           <div>
             <h2 className="mb-2 text-sm font-semibold text-slate-700">Saved runs</h2>
             {history.error && <ErrorMessage error={history.error} onRetry={history.reload} />}
