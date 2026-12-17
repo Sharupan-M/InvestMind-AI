@@ -69,6 +69,10 @@ class LLMRequestError(LLMError):
     """The request failed: network problem, bad key, rate limit, outage."""
 
 
+class LLMQuotaError(LLMRequestError):
+    """Every model refused with 429: the API key's usage limit is used up."""
+
+
 class LLMResponseError(LLMError):
     """Gemini replied, but the reply was empty, blocked or not valid JSON."""
 
@@ -191,6 +195,7 @@ class GeminiClient:
             models = [self.model]
 
         failures = []
+        quota_errors = 0
         for model in models:
             started = time.monotonic()
             try:
@@ -202,6 +207,7 @@ class GeminiClient:
                 return response
             except errors.APIError as error:
                 failures.append(f"{model}: {error.code} {error.message}")
+                quota_errors += error.code == 429
                 logger.warning("Gemini %s failed after %.1fs: %s %s", model,
                                time.monotonic() - started, error.code, error.message)
                 if error.code not in FALLBACK_STATUS_CODES:
@@ -218,7 +224,10 @@ class GeminiClient:
                 logger.warning("Gemini %s failed: %s", model, error)
                 break  # the network is down for every model
 
-        raise LLMRequestError("Gemini request failed. " + " | ".join(failures))
+        message = "Gemini request failed. " + " | ".join(failures)
+        if quota_errors and quota_errors == len(failures):
+            raise LLMQuotaError(message)
+        raise LLMRequestError(message)
 
     def _note_failure(self, model: str) -> None:
         if model == self.model and self.fallback_model and not self.main_model_failed:
