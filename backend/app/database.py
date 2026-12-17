@@ -43,3 +43,9 @@ def get_db() -> Iterator[Session]:
         yield db
     finally:
         db.close()
+
+
+def get_session_factory() -> sessionmaker:
+    """FastAPI dependency for work that outlives the request (background
+    analysis jobs open their own session). Tests replace it."""
+    return SessionLocal
