@@ -1,9 +1,12 @@
 """
-Turn the app's own exceptions into clear HTTP error responses.
+Turn the app's own exceptions into clear messages for the user.
 
 Every error response has the same shape, so the frontend can always show
 `detail` to the user:
     {"detail": "No data for ticker 'XYZ'"}
+
+The same messages are used for analyses that run as background jobs
+(app/services/research_jobs.py), where there is no HTTP response to fail.
 """
 
 import logging
@@ -21,52 +24,42 @@ from app.services.research_store import ResearchRunNotFoundError
 
 logger = logging.getLogger(__name__)
 
+# exception -> (HTTP status, message for the user, or None to show the
+# exception's own text, and whether to log the full error for the developer)
+KNOWN_ERRORS: dict[type[Exception], tuple[int, str | None, bool]] = {
+    CompanyNotFoundError: (404, None, False),
+    ResearchRunNotFoundError: (404, None, False),
+    # A broken data file is our problem, not the user's.
+    CompanyDataError: (500, "The company's data file is invalid. "
+                            "Check the server log for details.", True),
+    # Gemini problems: the user gets a short message saying what to do.
+    LLMNotConfiguredError: (503, "AI analysis is not configured on the server. "
+                                 "Set GEMINI_API_KEY and GEMINI_MODEL in backend/.env.", True),
+    LLMRequestError: (502, "The AI service could not be reached or is "
+                           "overloaded. Please try again in a minute.", True),
+    LLMResponseError: (502, "The AI service returned an unusable answer. "
+                            "Please try again.", True),
+}
+
+UNEXPECTED_ERROR = "Something went wrong during the analysis. Please try again."
+
+
+def describe_error(error: Exception) -> tuple[int, str]:
+    """(HTTP status, user-facing message) for any exception, logging the
+    details where a developer needs them."""
+    for error_type, (status, message, log) in KNOWN_ERRORS.items():
+        if isinstance(error, error_type):
+            if log:
+                logger.error("%s: %s", error_type.__name__, error)
+            return status, message or str(error)
+    logger.exception("Unexpected error", exc_info=error)
+    return 500, UNEXPECTED_ERROR
+
 
 def register_error_handlers(app: FastAPI) -> None:
-    @app.exception_handler(CompanyNotFoundError)
-    def company_not_found(request: Request, error: CompanyNotFoundError):
-        return JSONResponse(status_code=404, content={"detail": str(error)})
+    def handle(request: Request, error: Exception) -> JSONResponse:
+        status, message = describe_error(error)
+        return JSONResponse(status_code=status, content={"detail": message})
 
-    @app.exception_handler(ResearchRunNotFoundError)
-    def research_run_not_found(request: Request, error: ResearchRunNotFoundError):
-        return JSONResponse(status_code=404, content={"detail": str(error)})
-
-    @app.exception_handler(CompanyDataError)
-    def company_data_error(request: Request, error: CompanyDataError):
-        # A broken data file is our problem, not the user's: log the details
-        # for the developer and return a general message.
-        logger.error("Company data error: %s", error)
-        return JSONResponse(
-            status_code=500,
-            content={"detail": "The company's data file is invalid. "
-                     "Check the server log for details."},
-        )
-
-    # Gemini problems. The full error goes to the server log; the user gets
-    # a short message saying what to do.
-    @app.exception_handler(LLMNotConfiguredError)
-    def llm_not_configured(request: Request, error: LLMNotConfiguredError):
-        logger.error("Gemini not configured: %s", error)
-        return JSONResponse(
-            status_code=503,
-            content={"detail": "AI analysis is not configured on the server. "
-                     "Set GEMINI_API_KEY and GEMINI_MODEL in backend/.env."},
-        )
-
-    @app.exception_handler(LLMRequestError)
-    def llm_request_failed(request: Request, error: LLMRequestError):
-        logger.error("Gemini request failed: %s", error)
-        return JSONResponse(
-            status_code=502,
-            content={"detail": "The AI service could not be reached or is "
-                     "overloaded. Please try again in a minute."},
-        )
-
-    @app.exception_handler(LLMResponseError)
-    def llm_bad_response(request: Request, error: LLMResponseError):
-        logger.error("Gemini returned an unusable answer: %s", error)
-        return JSONResponse(
-            status_code=502,
-            content={"detail": "The AI service returned an unusable answer. "
-                     "Please try again."},
-        )
+    for error_type in KNOWN_ERRORS:
+        app.add_exception_handler(error_type, handle)

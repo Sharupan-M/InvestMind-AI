@@ -41,6 +41,9 @@ Rules you must follow:
 7. Give at most five points, strongest first. If the data offers little
    support for your side, give fewer points and say so in the summary.
    Never stretch the evidence to fill the list.
+8. Write for a busy reader. Each point has a headline of at most 12 words
+   that makes sense on its own, like a bullet in a briefing note; the
+   explanation goes in the detail. Keep the summary to one sentence.
 """
 
 ROLE_INSTRUCTIONS: dict[AnalystRole, str] = {

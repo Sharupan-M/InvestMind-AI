@@ -13,9 +13,10 @@ import { formatMetric } from '../utils/format.js'
 import { formatCompactAmount } from '../utils/chartData.js'
 
 // Chart colours (validated: contrast >= 3:1 on white). One series per chart,
-// so one colour; text always uses the text greys, never the bar colour.
-const BAR = '#257de0'
-const GRID = '#e2e8f0'
+// so one colour: the brand indigo, kept apart from the Bull blue so a chart
+// never looks like it takes a side. Text uses the text greys, never the bar colour.
+const BAR = '#4f46e5'
+const GRID = '#eef2f7'
 const TEXT_SECONDARY = '#64748b'
 
 // A column chart for ONE metric across comparable periods.
@@ -34,9 +35,9 @@ export default function MetricChart({ title, rows, unit, amountUnit, note }) {
   const lastWithValue = rows.findLastIndex((r) => r.value !== null)
 
   return (
-    <figure className="rounded-xl border border-slate-200 bg-white p-5">
+    <figure className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
       <figcaption>
-        <h3 className="font-semibold text-slate-900">{title}</h3>
+        <h3 className="text-sm font-semibold text-ink">{title}</h3>
         {note && <p className="text-xs text-slate-500">{note}</p>}
       </figcaption>
 
@@ -77,7 +78,7 @@ function BarLabel({ x, y, width, value, text }) {
   const below = value < 0
   return (
     <text x={x + width / 2} y={below ? y + 14 : y - 6} textAnchor="middle"
-      fill="#0f172a" fontSize={12} fontWeight={600}>
+      fill="#0b1220" fontSize={12} fontWeight={600}>
       {text}
     </text>
   )
@@ -103,7 +104,7 @@ function ChartTooltip({ active, payload, format }) {
   if (!active || !payload?.length) return null
   const { period, value, metric } = payload[0].payload
   return (
-    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm shadow-md">
+    <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm shadow-lg">
       <p className="font-semibold text-slate-900">{format(value)}</p>
       <p className="text-slate-500">{period}</p>
       {metric?.note && <p className="mt-1 max-w-56 text-xs text-slate-500">{metric.note}</p>}

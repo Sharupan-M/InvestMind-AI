@@ -22,30 +22,34 @@ start a new one only if there is time.
 
 ## 3. Company page: open COMB (1 minute)
 
-- **Data limitations** box first: part-year periods, unaudited figures,
-  missing values. "The app tells you what it doesn't know before it tells
-  you anything else."
+- **Key figures** at the top: the latest value of the four headline
+  measures, with the growth Python calculated.
+- **Data notes**: part-year periods, unaudited figures, missing values.
+  "The app tells you what it doesn't know before it tells you anything else."
 - **Charts** compare only periods of the same length (9 months with 9
   months). Loans to deposits shows **n/a (missing data)** for 2024, not a zero.
-- **Figures table:** reported numbers vs. ratios calculated by Python. Hover
+- **Financials:** reported numbers vs. ratios calculated by Python. Hover
   a ratio to see its formula.
 - **Sources:** every figure names its document and page.
 
-## 4. AI analysis: open JKH or DIAL (2 minutes)
+## 4. AI research: open HAYL (2 minutes)
 
 - Explain the three agents: Bull Analyst (case for), Bear Analyst (case
   against), Judge (weighs both).
-- **Judge's verdict:** "which case the data supports better", never buy,
-  sell or hold. The footer says so.
-- **Confidence** with its explanation. If it says "Adjusted by the app",
-  Python lowered the AI's confidence because the data is draft, unaudited
-  or part-year.
-- **Key findings** each show the exact figures they rely on (the grey chips).
-- Open a Bull or Bear point: every claim cites metric ids, and Python
-  checked that every number in the sentence matches a cited value.
-- **Rejected points**, if any: points that failed the check are shown with
-  the reason, not hidden.
-- Saved runs on the left: every run is stored and has its own link (`?run=3`).
+- **Judge's verdict and takeaways:** three to five short bullets, readable in
+  ten seconds. "Which case the data supports better", never buy, sell or hold.
+- **Confidence meter:** HAYL can reach "high" because its data is verified
+  and includes an audited full year; the other companies are capped at
+  "medium" because all their periods are unaudited interim results.
+- **Point form:** key findings and both cases are one-line headlines. Click
+  one to open the detail and the exact figures it relies on (calculated by
+  Python, not written by the AI).
+- **Rejected points**, if any: points that failed the citation check are
+  shown with the reason, not hidden.
+- **Live agents** (if there is time): click "Run new analysis" and watch the
+  timeline: Python, Bull, Bear and Judge each report their real result, such
+  as "4 points passed the citation check".
+- Saved runs on the left: every run is stored and has its own link (`?run=7`).
 
 ## 5. How it is built (1 minute)
 

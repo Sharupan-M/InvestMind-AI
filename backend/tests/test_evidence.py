@@ -21,7 +21,7 @@ def analysis(standard_company):
 
 def check_one(analysis, claim, evidence_ids):
     case = AnalystCase(summary="s", caveats=[],
-                       points=[CasePoint(claim=claim, evidence_ids=evidence_ids)])
+                       points=[CasePoint(headline="Test point", claim=claim, evidence_ids=evidence_ids)])
     return check_case(case, analysis)
 
 
@@ -99,3 +99,22 @@ def test_rounding_is_limited(analysis):
     metrics = [analysis.get_metric("roe@FY2024/25")]  # 25.0
     assert unsupported_numbers("ROE of 25.2%", metrics, []) == []  # within 1%
     assert unsupported_numbers("ROE of 25.4%", metrics, []) == ["25.4"]  # too far
+
+
+def test_headline_is_kept_with_the_accepted_point(analysis):
+    case = AnalystCase(summary="s", caveats=[], points=[
+        CasePoint(headline="Returns on equity improved", claim="Detail.",
+                  evidence_ids=["roe@FY2024/25"])])
+    accepted, _ = check_case(case, analysis)
+    assert accepted[0].headline == "Returns on equity improved"
+
+
+def test_invented_number_in_headline_is_rejected(analysis):
+    # The detail is clean, but the short headline slips in a made-up figure.
+    case = AnalystCase(summary="s", caveats=[], points=[
+        CasePoint(headline="Revenue jumped 77%", claim="Revenue grew strongly.",
+                  evidence_ids=["revenue_growth@FY2024/25"])])
+    accepted, rejected = check_case(case, analysis)
+    assert accepted == []
+    assert rejected[0].headline == "Revenue jumped 77%"
+    assert "'77'" in rejected[0].reasons[0]

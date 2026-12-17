@@ -1,4 +1,5 @@
 import { formatMetric } from '../utils/format.js'
+import { Card, CardHeader, SectionTitle } from './ui.jsx'
 
 // The backend sends a flat list of MetricResults ("roe@9M Sep 2026", ...).
 // The page shows them as three tables: one row per metric, one column per
@@ -23,8 +24,9 @@ const GROUPS = [
 
 export default function MetricsTables({ analysis }) {
   return (
-    <section className="space-y-6">
-      <h2 className="text-xl font-semibold text-slate-900">Financial figures</h2>
+    <section className="space-y-4">
+      <SectionTitle id="financials" eyebrow="Financials" title="Financial figures"
+        description="Reported figures, and the ratios and growth Python calculated from them." />
       {GROUPS.map((group) => {
         const metrics = analysis.metrics.filter(group.test)
         if (metrics.length === 0) return null
@@ -55,14 +57,9 @@ function MetricsTable({ group, metrics, periods, amountUnit }) {
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-      <div className="border-b border-slate-200 px-5 py-3">
-        <h3 className="font-semibold text-slate-900">{group.title}</h3>
-        <p className="text-sm text-slate-500">
-          {group.description}
-          {rows.some((r) => r.unit === 'lkr') && ` Amounts in ${amountUnit}.`}
-        </p>
-      </div>
+    <Card className="overflow-hidden">
+      <CardHeader title={group.title}
+        description={group.description + (rows.some((r) => r.unit === 'lkr') ? ` Amounts in ${amountUnit}.` : '')} />
       {periods.length > 1 && (
         <p className="px-5 pt-2 text-xs text-slate-400 sm:hidden">Swipe sideways to see all periods →</p>
       )}
@@ -71,13 +68,13 @@ function MetricsTable({ group, metrics, periods, amountUnit }) {
             columns lined up across all three tables. On phones the Metric
             column stays in place (sticky) while the numbers scroll. */}
         <table className="w-full min-w-xl table-fixed text-sm">
-          <thead className="bg-slate-50 text-slate-600">
+          <thead className="bg-slate-50/60 text-xs uppercase tracking-wide text-slate-500">
             <tr>
-              <th scope="col" className="sticky left-0 z-10 max-sm:shadow-[1px_0_0_#e2e8f0] w-36 bg-slate-50 px-5 py-2 text-left font-medium sm:w-2/5">Metric</th>
+              <th scope="col" className="sticky left-0 z-10 max-sm:shadow-[1px_0_0_#e2e8f0] w-36 bg-slate-50 px-6 py-2.5 text-left font-medium sm:w-2/5">Metric</th>
               {periods.map((p) => (
-                <th key={p.label} scope="col" className="px-5 py-2 text-right font-medium">
-                  <div className="whitespace-nowrap">{p.label}</div>
-                  <div className="text-xs font-normal text-slate-400">
+                <th key={p.label} scope="col" className="px-6 py-2.5 text-right font-medium">
+                  <div className="whitespace-nowrap text-slate-700 normal-case tracking-normal">{p.label}</div>
+                  <div className="text-[11px] font-normal normal-case tracking-normal text-slate-400">
                     {p.months} months · {p.source.audited ? 'audited' : 'unaudited'}
                   </div>
                 </th>
@@ -86,8 +83,8 @@ function MetricsTable({ group, metrics, periods, amountUnit }) {
           </thead>
           <tbody className="divide-y divide-slate-100">
             {rows.map((row) => (
-              <tr key={row.key}>
-                <th scope="row" className="sticky left-0 z-10 max-sm:shadow-[1px_0_0_#e2e8f0] bg-white px-5 py-2 text-left font-normal text-slate-700">
+              <tr key={row.key} className="hover:bg-slate-50/60">
+                <th scope="row" className="sticky left-0 z-10 max-sm:shadow-[1px_0_0_#e2e8f0] bg-white px-6 py-2.5 text-left font-normal text-slate-700">
                   {row.label}
                 </th>
                 {periods.map((p) => (
@@ -98,12 +95,12 @@ function MetricsTable({ group, metrics, periods, amountUnit }) {
           </tbody>
         </table>
       </div>
-    </div>
+    </Card>
   )
 }
 
 function MetricCell({ metric }) {
-  if (!metric) return <td className="px-5 py-2 text-right text-slate-300">—</td>
+  if (!metric) return <td className="px-6 py-2.5 text-right text-slate-300">—</td>
 
   const missing = metric.value === null
   // Hover text: why a value is missing, or how it was calculated.
@@ -111,8 +108,8 @@ function MetricCell({ metric }) {
 
   return (
     <td title={hover}
-      className={`whitespace-nowrap px-5 py-2 text-right tabular-nums ${
-        missing ? 'cursor-help text-slate-400' : 'text-slate-900'
+      className={`whitespace-nowrap px-6 py-2.5 text-right tabular-nums ${
+        missing ? 'cursor-help text-slate-400' : 'font-medium text-ink'
       } ${!missing && metric.formula ? 'cursor-help' : ''}`}>
       {metric.status === 'not_meaningful' ? 'n/m' : formatMetric(metric)}
       {!missing && metric.note && <span className="text-amber-600">*</span>}

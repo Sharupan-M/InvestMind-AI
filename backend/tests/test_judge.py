@@ -64,9 +64,10 @@ def decision(**overrides):
     data = dict(
         verdict="bull_case_stronger", confidence="medium",
         confidence_explanation="Two verified years.",
+        takeaways=["Growth is broad-based.", "Liquidity weakened."],
         summary="Growth outweighs the liquidity decline.",
         bull_assessment="Well supported.", bear_assessment="Partly supported.",
-        key_findings=[JudgeFindingDraft(finding="Revenue grew strongly.",
+        key_findings=[JudgeFindingDraft(headline="Test finding", finding="Revenue grew strongly.",
                                         evidence_ids=["revenue_growth@FY2024/25"],
                                         favours="bull")],
         open_questions=["Audited results for a third year."],
@@ -95,7 +96,7 @@ def test_confidence_above_the_limit_is_lowered(analysis, bull, bear):
 
 
 def test_finding_with_invented_metric_is_rejected(analysis, bull, bear):
-    bad = JudgeFindingDraft(finding="Margins are superb.",
+    bad = JudgeFindingDraft(headline="Test finding", finding="Margins are superb.",
                             evidence_ids=["gross_margin@FY2024/25"], favours="bull")
     report = run_judge(analysis, bull, bear, FakeLLM(decision(key_findings=[bad])))
     assert report.key_findings == []
@@ -145,9 +146,9 @@ def test_judge_rules_forbid_recommendations(analysis, bull, bear):
 def test_full_workflow_runs_bull_bear_then_judge(monkeypatch, standard_company):
     monkeypatch.setattr(research, "get_company", lambda ticker: standard_company)
     bull_case = AnalystCase(summary="Up.", caveats=[], points=[
-        CasePoint(claim="Revenue grew.", evidence_ids=["revenue_growth@FY2024/25"])])
+        CasePoint(headline="Test point", claim="Revenue grew.", evidence_ids=["revenue_growth@FY2024/25"])])
     bear_case = AnalystCase(summary="Down.", caveats=[], points=[
-        CasePoint(claim="Liquidity fell.", evidence_ids=["current_ratio@FY2024/25"])])
+        CasePoint(headline="Test point", claim="Liquidity fell.", evidence_ids=["current_ratio@FY2024/25"])])
     llm = FakeLLM(bull_case, bear_case, decision())
 
     result = research.run_research("TESTCO", llm)
@@ -160,3 +161,23 @@ def test_full_workflow_runs_bull_bear_then_judge(monkeypatch, standard_company):
     assert result.bear.points[0].claim == "Liquidity fell."
     assert result.judge.verdict == "bull_case_stronger"
     assert result.analysis.ticker == "TESTCO"
+
+
+def test_takeaways_and_finding_headlines_are_kept(analysis, bull, bear):
+    report = run_judge(analysis, bull, bear, FakeLLM(decision()))
+    assert report.takeaways == ["Growth is broad-based.", "Liquidity weakened."]
+    assert report.key_findings[0].headline == "Test finding"
+
+
+def test_invented_number_in_takeaway_is_flagged(analysis, bull, bear):
+    llm = FakeLLM(decision(takeaways=["Revenue jumped 77% this year."]))
+    report = run_judge(analysis, bull, bear, llm)
+    assert any("takeaway 1" in w and "'77'" in w for w in report.warnings)
+
+
+def test_invented_number_in_finding_headline_is_rejected(analysis, bull, bear):
+    bad = JudgeFindingDraft(headline="Revenue up 77%", finding="Revenue grew strongly.",
+                            evidence_ids=["revenue_growth@FY2024/25"], favours="bull")
+    report = run_judge(analysis, bull, bear, FakeLLM(decision(key_findings=[bad])))
+    assert report.key_findings == []
+    assert report.rejected_findings[0].headline == "Revenue up 77%"

@@ -24,6 +24,19 @@ export const VERDICT = {
 // Identity colours (blue / orange), deliberately not green / red: the two
 // analysts are two sides of an argument, not "good" and "bad".
 export const ROLE = {
-  bull: { name: 'Bull Analyst', marker: 'bg-[#257de0]', tagline: 'The case for' },
-  bear: { name: 'Bear Analyst', marker: 'bg-[#f47230]', tagline: 'The case against' },
+  bull: { name: 'Bull Analyst', marker: 'bg-bull', text: 'text-bull', tagline: 'The case for' },
+  bear: { name: 'Bear Analyst', marker: 'bg-bear', text: 'text-bear', tagline: 'The case against' },
+}
+
+export const FAVOURS = {
+  bull: { label: 'Supports Bull', marker: 'bg-bull' },
+  bear: { label: 'Supports Bear', marker: 'bg-bear' },
+  neither: { label: 'Neutral', marker: 'bg-slate-400' },
+}
+
+// The short bullet for a point. Runs saved before the agents wrote
+// headlines only have the full text, so its first sentence is used.
+export function headlineOf(headline, text) {
+  if (headline) return headline
+  return text.split(/(?<=[.!?])\s+/)[0]
 }

@@ -26,8 +26,14 @@ AnalystRole = Literal["bull", "bear"]
 # ---- 1. Gemini's answer -------------------------------------------------
 
 class CasePoint(BaseModel):
+    headline: str = Field(
+        description="The point as one short bullet a busy reader can scan, "
+        "at most 12 words, e.g. 'Net profit roughly doubled on the same period "
+        "last year'. Words only, no figures."
+    )
     claim: str = Field(
-        description="One or two sentences making a single argument. Describe "
+        description="The detail behind the headline, shown when the reader asks "
+        "for more: two or three sentences making a single argument. Describe "
         "direction and size in words; do not restate figures."
     )
     evidence_ids: list[str] = Field(
@@ -37,7 +43,9 @@ class CasePoint(BaseModel):
 
 
 class AnalystCase(BaseModel):
-    summary: str = Field(description="Two or three sentences summarising the case.")
+    summary: str = Field(
+        description="One sentence, at most 25 words, summarising the case."
+    )
     points: list[CasePoint] = Field(
         description="The arguments, strongest first. At most five."
     )
@@ -50,11 +58,15 @@ class AnalystCase(BaseModel):
 # ---- 2. After Python's checks -------------------------------------------
 
 class CitedPoint(BaseModel):
+    # Runs saved before headlines existed have none; the frontend then
+    # uses the first sentence of the claim.
+    headline: str = ""
     claim: str
     evidence: list[MetricResult]  # the real values behind the claim
 
 
 class RejectedPoint(BaseModel):
+    headline: str = ""
     claim: str
     evidence_ids: list[str]
     reasons: list[str]  # why the citation check failed
@@ -88,9 +100,13 @@ Favours = Literal["bull", "bear", "neither"]
 
 
 class JudgeFindingDraft(BaseModel):
+    headline: str = Field(
+        description="The finding as one short bullet, at most 12 words. Words "
+        "only, no figures."
+    )
     finding: str = Field(
-        description="One or two sentences on a deciding fact. Describe direction "
-        "and size in words; do not restate figures."
+        description="The detail behind the headline: one or two sentences on a "
+        "deciding fact. Describe direction and size in words; do not restate figures."
     )
     evidence_ids: list[str] = Field(
         description="Ids of the metrics behind the finding, copied exactly from "
@@ -107,9 +123,20 @@ class JudgeDecision(BaseModel):
         description="Why this confidence level: data quality, number and type "
         "of periods, and how clear the evidence is."
     )
-    summary: str = Field(description="Three or four sentences explaining the verdict.")
-    bull_assessment: str = Field(description="How well the Bull case holds up, and why.")
-    bear_assessment: str = Field(description="How well the Bear case holds up, and why.")
+    takeaways: list[str] = Field(
+        description="Three to five bullets, each at most 15 words, giving a busy "
+        "reader the reasoning behind the verdict. Words only, no figures."
+    )
+    summary: str = Field(
+        description="Two or three sentences explaining the verdict, shown when "
+        "the reader asks for detail."
+    )
+    bull_assessment: str = Field(
+        description="One or two sentences: how well the Bull case holds up, and why."
+    )
+    bear_assessment: str = Field(
+        description="One or two sentences: how well the Bear case holds up, and why."
+    )
     key_findings: list[JudgeFindingDraft] = Field(
         description="The facts that decided the verdict, most important first. At most five."
     )
@@ -120,6 +147,7 @@ class JudgeDecision(BaseModel):
 
 
 class JudgeFinding(BaseModel):
+    headline: str = ""
     finding: str
     favours: Favours
     evidence: list[MetricResult]
@@ -132,6 +160,8 @@ class JudgeReport(BaseModel):
     confidence_explanation: str
     # Changes Python made to the Judge's confidence, with the reasons.
     confidence_adjustments: list[str] = []
+    # Short bullets; empty for runs saved before they existed.
+    takeaways: list[str] = []
     summary: str
     bull_assessment: str
     bear_assessment: str

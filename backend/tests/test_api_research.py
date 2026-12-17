@@ -25,14 +25,15 @@ class FakeLLM:
     def __init__(self):
         self.answers = [
             AnalystCase(summary="Up.", caveats=[], points=[
-                CasePoint(claim="Revenue grew.", evidence_ids=["revenue_growth@FY2024/25"])]),
+                CasePoint(headline="Test point", claim="Revenue grew.", evidence_ids=["revenue_growth@FY2024/25"])]),
             AnalystCase(summary="Down.", caveats=[], points=[
-                CasePoint(claim="Liquidity fell.", evidence_ids=["current_ratio@FY2024/25"])]),
+                CasePoint(headline="Test point", claim="Liquidity fell.", evidence_ids=["current_ratio@FY2024/25"])]),
             JudgeDecision(
                 verdict="balanced", confidence="medium",
                 confidence_explanation="Two years only.", summary="Mixed.",
+                takeaways=["Both cases hold up."],
                 bull_assessment="Fair.", bear_assessment="Fair.",
-                key_findings=[JudgeFindingDraft(finding="Revenue grew.", favours="bull",
+                key_findings=[JudgeFindingDraft(headline="Test finding", finding="Revenue grew.", favours="bull",
                                                 evidence_ids=["revenue_growth@FY2024/25"])],
                 open_questions=[],
             ),

@@ -31,13 +31,15 @@ def print_judge(report: JudgeReport) -> None:
         print(f"  (adjusted by Python) {note}")
 
     print(f"\n{report.summary}")
+    for takeaway in report.takeaways:
+        print(f"  - {takeaway}")
     print(f"\nBull case: {report.bull_assessment}")
     print(f"Bear case: {report.bear_assessment}")
 
     if report.key_findings:
         print("\nKey findings:")
         for number, finding in enumerate(report.key_findings, start=1):
-            print(f"{number}. [{finding.favours}] {finding.finding}")
+            print(f"{number}. [{finding.favours}] {finding.headline}\n   {finding.finding}")
             for metric in finding.evidence:
                 print(f"     - {metric.label}, {metric.period}: {format_value(metric)}")
 
