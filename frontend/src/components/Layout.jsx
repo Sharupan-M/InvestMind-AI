@@ -1,37 +1,47 @@
 import { Link, NavLink, Outlet } from 'react-router'
+import { LogoMark } from './icons.jsx'
 
 function navClass({ isActive }) {
-  return isActive
-    ? 'text-slate-900 font-medium'
-    : 'text-slate-500 hover:text-slate-900'
+  return `rounded-md px-3 py-1.5 text-sm transition ${
+    isActive ? 'bg-slate-100 font-medium text-ink' : 'text-slate-500 hover:text-ink'
+  }`
 }
 
 // The frame around every page. <Outlet /> is where the current page appears.
 export default function Layout() {
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-800">
-      <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-6xl px-4 h-14 flex items-center justify-between">
-          <Link to="/" className="text-lg font-semibold text-slate-900">
-            InvestMind <span className="text-emerald-600">AI</span>
+    <div className="flex min-h-screen flex-col">
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/85 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
+          <Link to="/" className="flex items-center gap-2.5">
+            <LogoMark />
+            <span className="text-[17px] font-semibold tracking-tight text-ink">
+              InvestMind <span className="text-brand">AI</span>
+            </span>
           </Link>
-          <nav className="flex gap-6 text-sm">
+          <nav className="flex items-center gap-1">
             <NavLink to="/" end className={navClass}>Companies</NavLink>
             <NavLink to="/about" className={navClass}>How it works</NavLink>
           </nav>
         </div>
       </header>
 
-      <main className="flex-1 mx-auto w-full max-w-6xl px-4 py-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
         <Outlet />
       </main>
 
       <footer className="border-t border-slate-200 bg-white">
-        <p className="mx-auto max-w-6xl px-4 py-4 text-xs text-slate-500">
-          Educational research tool for Colombo Stock Exchange companies.
-          Not investment advice. Figures are collected manually from company
-          reports and may contain errors; always check the original source.
-        </p>
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex items-center gap-2">
+            <LogoMark className="h-5 w-5" />
+            <span className="font-medium text-slate-700">InvestMind AI</span>
+            <span>· Research on Colombo Stock Exchange companies</span>
+          </div>
+          <p className="max-w-xl sm:text-right">
+            Educational research, not investment advice. Figures are copied by hand
+            from company reports; always check the original source.
+          </p>
+        </div>
       </footer>
     </div>
   )
