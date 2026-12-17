@@ -5,6 +5,15 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>InvestMind AI</title>
+    <script>
+      // Apply the saved theme before the page is drawn, so it never flashes
+      // light first. The same logic lives in src/theme.js.
+      try {
+        var saved = localStorage.getItem('investmind-theme')
+        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+        if (dark) document.documentElement.classList.add('dark')
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

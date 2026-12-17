@@ -65,3 +65,16 @@ def test_runs_saved_before_headlines_still_load(research_report):
         point.pop("headline")
     report = ResearchReport.model_validate(data)
     assert report.judge.takeaways == []
+
+
+def test_runs_saved_before_news_still_load(research_report):
+    import json
+
+    from app.schemas.research import ResearchReport
+    data = json.loads(research_report.model_dump_json())
+    data.pop("news", None)
+    for point in data["bull"]["points"]:
+        point.pop("news", None)
+    report = ResearchReport.model_validate(data)
+    assert report.news is None
+    assert all(point.news == [] for point in report.bull.points)

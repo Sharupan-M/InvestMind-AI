@@ -23,7 +23,7 @@ export default function CaseCard({ report, amountUnit }) {
           <ol className="divide-y divide-slate-100">
             {report.points.map((point, i) => (
               <li key={point.claim} className="py-3 first:pt-0 last:pb-0">
-                <Point headline={point.headline} text={point.claim} evidence={point.evidence}
+                <Point headline={point.headline} text={point.claim} evidence={point.evidence} news={point.news}
                   amountUnit={amountUnit}
                   marker={<span className={`mt-px w-4 shrink-0 text-sm font-semibold tabular-nums ${role.text}`}>{i + 1}</span>} />
               </li>

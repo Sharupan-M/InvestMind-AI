@@ -102,7 +102,7 @@ export function KeyFindings({ judge, amountUnit }) {
       <ul className="mt-4 divide-y divide-slate-100">
         {judge.key_findings.map((f) => (
           <li key={f.finding} className="py-3 first:pt-0 last:pb-0">
-            <Point headline={f.headline} text={f.finding} evidence={f.evidence} amountUnit={amountUnit}
+            <Point headline={f.headline} text={f.finding} evidence={f.evidence} news={f.news} amountUnit={amountUnit}
               label={FAVOURS[f.favours].label}
               marker={<span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${FAVOURS[f.favours].marker}`} />} />
           </li>

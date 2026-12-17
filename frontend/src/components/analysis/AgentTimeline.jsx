@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import {
-  CheckIcon, CpuIcon, DatabaseIcon, ScaleIcon, Spinner, TrendDownIcon, TrendUpIcon, XIcon,
+  CheckIcon, CpuIcon, DatabaseIcon, GlobeIcon, ScaleIcon, Spinner, TrendDownIcon, TrendUpIcon, XIcon,
 } from '../icons.jsx'
 
 // Who does each step, as reported by the backend job.
 const AVATAR = {
   metrics: { Icon: CpuIcon, className: 'bg-slate-100 text-slate-600' },
+  news: { Icon: GlobeIcon, className: 'bg-brand/10 text-brand' },
   bull: { Icon: TrendUpIcon, className: 'bg-bull/10 text-bull' },
   bear: { Icon: TrendDownIcon, className: 'bg-bear/10 text-bear' },
   judge: { Icon: ScaleIcon, className: 'bg-ink/5 text-ink' },

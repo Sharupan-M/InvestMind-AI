@@ -10,7 +10,7 @@ export default function RunPanel({ job, startError, onRun }) {
     <Card className="p-5">
       <h2 className="text-[15px] font-semibold text-ink">New analysis</h2>
       <p className="mt-1 text-xs leading-relaxed text-slate-500">
-        Three AI agents work in turn. Usually 1–4 minutes; you can leave this page and come back.
+        Four AI agents work in turn. Usually 2–5 minutes; you can leave this page and come back.
       </p>
       <Button className="mt-4 w-full" onClick={onRun} disabled={running}>
         {running ? <><Spinner className="h-4 w-4" /> Agents working…</> : 'Run new analysis'}

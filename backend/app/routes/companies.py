@@ -15,10 +15,11 @@ from app.database import get_db, get_session_factory
 from app.schemas.company import Company, CompanySummary
 from app.schemas.financial import FinancialAnalysis
 from app.schemas.history import ResearchRunSummary, SavedResearch
+from app.schemas.news import CompanyNews
 from app.services.company_service import get_company, list_companies
 from app.services.financial_service import calculate_metrics
 from app.services.research_jobs import ResearchJob, create_job, current_job, run_job
-from app.services.research_store import list_runs, save_report
+from app.services.research_store import latest_news, list_runs, save_report
 from app.workflows.research import run_research
 
 router = APIRouter(prefix="/api/companies", tags=["companies"])
@@ -71,6 +72,15 @@ def read_research_history(ticker: str,
     """Saved research runs for a company, newest first (no AI call)."""
     company = get_company(ticker)  # 404 for unknown tickers
     return list_runs(db, company.ticker)
+
+
+@router.get("/{ticker}/news", response_model=CompanyNews | None)
+def read_company_news(ticker: str, db: Session = Depends(get_db)) -> CompanyNews | None:
+    """The news found by the company's latest analysis (no new search).
+    null when no analysis has searched for news yet."""
+    company = get_company(ticker)  # 404 for unknown tickers
+    news = latest_news(db, company.ticker)
+    return news[0] if news else None
 
 
 @router.post("/{ticker}/research/jobs", response_model=ResearchJob, status_code=202)

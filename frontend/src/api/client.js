@@ -44,6 +44,10 @@ export const api = {
   listResearch: (t) => request(`/companies/${ticker(t)}/research`),
   getResearch: (id) => request(`/research/${encodeURIComponent(id)}`),
 
+  // News found by each company's latest analysis (no new web search).
+  getCompanyNews: (t) => request(`/companies/${ticker(t)}/news`),
+  listNews: () => request('/news'),
+
   // Analyses run as background jobs: start one, then follow its progress.
   startResearchJob: (t) => request(`/companies/${ticker(t)}/research/jobs`, { method: 'POST' }),
   getResearchJob: (id) => request(`/research/jobs/${encodeURIComponent(id)}`),

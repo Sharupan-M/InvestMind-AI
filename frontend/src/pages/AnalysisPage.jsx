@@ -92,9 +92,9 @@ export default function AnalysisPage() {
             AI research{company.data && <span className="text-slate-400"> · {company.data.name}</span>}
           </h1>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-500">
-            A Bull Analyst and a Bear Analyst argue from the calculated figures, and a Judge
-            weighs both cases. Every point cites the figures it uses, and Python checks them.
-            Research, not investment advice.
+            A News Researcher gathers recent news, a Bull Analyst and a Bear Analyst argue from
+            the calculated figures and the news, and a Judge weighs both cases. Every point cites
+            what it uses, and Python checks it. Research, not investment advice.
           </p>
         </div>
       </header>
@@ -103,7 +103,7 @@ export default function AnalysisPage() {
         <aside className="space-y-6">
           <RunPanel job={activeJob} onRun={runAnalysis}
             startError={startError?.ticker === TICKER ? startError.error : null} />
-          <div className="rounded-2xl bg-slate-100/70 p-2">
+          <div className="rounded-xl bg-slate-100/70 p-2">
             <h2 className="px-2 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Saved runs</h2>
             {history.error && <ErrorMessage error={history.error} onRetry={history.reload} />}
             {history.data
@@ -114,7 +114,7 @@ export default function AnalysisPage() {
 
         <section className="min-w-0">
           {selectedId ? <SavedReport id={selectedId} ticker={TICKER} /> : !history.loading && (
-            <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+            <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
               <p className="text-sm font-medium text-ink">
                 {activeJob?.status === 'running' ? 'The agents are working' : 'No research yet'}
               </p>

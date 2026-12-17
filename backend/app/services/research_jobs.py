@@ -28,6 +28,7 @@ JobStatus = Literal["running", "done", "failed"]
 # The steps in order, with who does them. Shown as the agent timeline.
 STEP_LABELS: dict[StepKey, tuple[str, str]] = {
     "metrics": ("Python", "Calculating ratios and growth"),
+    "news": ("News Researcher", "Searching recent news"),
     "bull": ("Bull Analyst", "Building the case for"),
     "bear": ("Bear Analyst", "Building the case against"),
     "judge": ("Judge", "Weighing both cases"),

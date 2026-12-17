@@ -18,7 +18,7 @@ export default function KeyFigures({ analysis }) {
     period && analysis.metrics.find((m) => m.key === key && m.period === period.label)
 
   return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-slate-200/80 bg-slate-200/80 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200/80 bg-slate-200/80 lg:grid-cols-4">
       {KEY_METRICS[analysis.industry_type].map((key) => {
         const metric = find(key, latest)
         if (!metric) return null

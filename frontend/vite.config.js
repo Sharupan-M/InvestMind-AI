@@ -10,8 +10,9 @@ export default defineConfig({
     // During development, requests to /api/... are forwarded to the FastAPI
     // backend. The React code can then simply call fetch('/api/companies')
     // without knowing the backend's address.
+    // API_TARGET can point at another backend, e.g. a test one.
     proxy: {
-      '/api': 'http://127.0.0.1:8000',
+      '/api': process.env.API_TARGET ?? 'http://127.0.0.1:8000',
     },
   },
 })

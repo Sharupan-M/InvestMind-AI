@@ -16,7 +16,7 @@ Flow of run_judge():
 """
 
 from app.agents.analysts import describe_analysis
-from app.agents.evidence import check_claim, unsupported_numbers
+from app.agents.evidence import check_claim, numbers_in, unsupported_numbers
 from app.agents.judge_rules import (
     apply_confidence_cap,
     confidence_cap,
@@ -24,6 +24,7 @@ from app.agents.judge_rules import (
     recommendation_phrases,
 )
 from app.agents.llm_client import GeminiClient
+from app.agents.news import describe_news
 from app.schemas.agents import (
     AnalystReport,
     JudgeDecision,
@@ -32,6 +33,7 @@ from app.schemas.agents import (
     RejectedPoint,
 )
 from app.schemas.financial import FinancialAnalysis
+from app.schemas.news import NewsItem
 
 JUDGE_RULES = """\
 You are the Judge in a research tool for companies listed on the Colombo
@@ -40,8 +42,10 @@ each argued their case from the same financial data. Weigh both cases
 against the data and decide which one the data supports better.
 
 Rules you must follow:
-1. Use ONLY the data in the message. The analysts' claims are arguments,
-   not facts: check each one against the metrics it cites.
+1. Use ONLY the data in the message: the METRICS and, if given, the NEWS.
+   The analysts' claims are arguments, not facts: check each one against
+   the metrics and news it cites. News is media reporting, not audited
+   data: it can explain the figures but never outweighs them.
 2. Your verdict describes which case the evidence supports better. It is
    NOT a view on whether anyone should invest. Never give a buy, sell or
    hold recommendation, a price target, a valuation opinion or a share
@@ -52,7 +56,8 @@ Rules you must follow:
 4. Your confidence must not exceed the CONFIDENCE LIMIT given in the
    message. Explain your confidence level in plain words.
 5. Every key finding must cite metric ids copied exactly from the METRICS
-   list, and only metrics that have a value.
+   list, and only metrics that have a value. It may also cite news ids
+   (e.g. news:2) for context.
 6. Do not write figures in your text. Describe direction and size in words.
    Period labels may be used.
 7. A side making few points is not by itself evidence for the other side.
@@ -67,7 +72,8 @@ Rules you must follow:
 
 
 def run_judge(analysis: FinancialAnalysis, bull: AnalystReport, bear: AnalystReport,
-              llm: GeminiClient | None = None) -> JudgeReport:
+              llm: GeminiClient | None = None,
+              news: list[NewsItem] = ()) -> JudgeReport:
     """Weigh the two cases. `llm` lets tests pass a fake instead of Gemini."""
     reason = insufficient_evidence_reason(analysis, bull, bear)
     if reason:
@@ -87,20 +93,22 @@ def run_judge(analysis: FinancialAnalysis, bull: AnalystReport, bear: AnalystRep
     llm = llm or GeminiClient()
     decision = llm.generate_structured(
         system_instruction=JUDGE_RULES,
-        prompt=build_judge_prompt(analysis, bull, bear),
+        prompt=build_judge_prompt(analysis, bull, bear, news),
         response_model=JudgeDecision,
     )
 
     findings, rejected = [], []
     for draft in decision.key_findings:
         text = f"{draft.headline} {draft.finding}"
-        evidence, reasons = check_claim(text, draft.evidence_ids, analysis)
-        if reasons:
+        check = check_claim(text, draft.evidence_ids, analysis, news)
+        if check.reasons:
             rejected.append(RejectedPoint(headline=draft.headline, claim=draft.finding,
-                                          evidence_ids=draft.evidence_ids, reasons=reasons))
+                                          evidence_ids=draft.evidence_ids,
+                                          reasons=check.reasons))
         else:
             findings.append(JudgeFinding(headline=draft.headline, finding=draft.finding,
-                                         favours=draft.favours, evidence=evidence))
+                                         favours=draft.favours, evidence=check.metrics,
+                                         news=check.news))
 
     confidence, adjustments = apply_confidence_cap(decision.confidence, analysis)
 
@@ -117,16 +125,18 @@ def run_judge(analysis: FinancialAnalysis, bull: AnalystReport, bear: AnalystRep
         key_findings=findings,
         rejected_findings=rejected,
         open_questions=decision.open_questions,
-        warnings=_judge_warnings(decision, analysis),
+        warnings=_judge_warnings(decision, analysis, news),
         model_used=llm.last_model_used,
     )
 
 
 def build_judge_prompt(analysis: FinancialAnalysis, bull: AnalystReport,
-                       bear: AnalystReport) -> str:
+                       bear: AnalystReport, news: list[NewsItem] = ()) -> str:
     cap, cap_reasons = confidence_cap(analysis)
     lines = [
         describe_analysis(analysis),
+        "",
+        describe_news(list(news)),
         "",
         _describe_case("BULL CASE", bull),
         "",
@@ -143,7 +153,7 @@ def build_judge_prompt(analysis: FinancialAnalysis, bull: AnalystReport,
 def _describe_case(title: str, report: AnalystReport) -> str:
     lines = [f"{title}:", f"Summary: {report.summary}", "Points:"]
     for number, point in enumerate(report.points, start=1):
-        ids = ", ".join(m.id for m in point.evidence)
+        ids = ", ".join([m.id for m in point.evidence] + [n.id for n in point.news])
         text = f"{point.headline}: {point.claim}" if point.headline else point.claim
         lines.append(f"{number}. {text} [evidence: {ids}]")
     if not report.points:
@@ -156,10 +166,12 @@ def _describe_case(title: str, report: AnalystReport) -> str:
     return "\n".join(lines)
 
 
-def _judge_warnings(decision: JudgeDecision, analysis: FinancialAnalysis) -> list[str]:
+def _judge_warnings(decision: JudgeDecision, analysis: FinancialAnalysis,
+                    news: list[NewsItem] = ()) -> list[str]:
     """Flag recommendation language anywhere, and unsupported figures in
     the free text (key findings are already checked by check_claim)."""
     labels = [p.label for p in analysis.periods]
+    news_numbers = [n for item in news for n in numbers_in(item.text)]
     texts = {
         "summary": decision.summary,
         **{f"takeaway {n}": t for n, t in enumerate(decision.takeaways, 1)},
@@ -175,7 +187,8 @@ def _judge_warnings(decision: JudgeDecision, analysis: FinancialAnalysis) -> lis
         for phrase in recommendation_phrases(text):
             warnings.append(f"The {part} uses recommendation language: '{phrase}'.")
         if not part.startswith("finding"):
-            for written in unsupported_numbers(text, analysis.metrics, labels):
+            for written in unsupported_numbers(text, analysis.metrics, labels,
+                                               news_numbers):
                 warnings.append(f"The {part} mentions '{written}', "
                                 "which matches no calculated metric.")
     return warnings

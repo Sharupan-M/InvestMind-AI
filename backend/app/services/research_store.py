@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.models.research_run import ResearchRun
 from app.schemas.history import ResearchRunSummary, SavedResearch
+from app.schemas.news import CompanyNews
 from app.schemas.research import ResearchReport
 
 
@@ -56,6 +57,32 @@ def get_run(db: Session, run_id: int) -> SavedResearch:
     if run is None:
         raise ResearchRunNotFoundError(f"No saved research with id {run_id}")
     return _to_saved(run)
+
+
+def latest_news(db: Session, ticker: str | None = None) -> list[CompanyNews]:
+    """The news from each company's most recent run that searched for news,
+    newest first. With `ticker`, at most one entry, for that company.
+
+    Saved reports are read one by one, newest first. That is fine for a
+    few hundred runs; a large app would store news in its own table.
+    """
+    query = select(ResearchRun).order_by(ResearchRun.created_at.desc(),
+                                         ResearchRun.id.desc())
+    if ticker:
+        query = query.where(ResearchRun.ticker == ticker.strip().upper())
+
+    found: dict[str, CompanyNews] = {}
+    for run in db.scalars(query):
+        if run.ticker in found:
+            continue
+        report = ResearchReport.model_validate_json(run.report_json)
+        if report.news is None:
+            continue  # saved before news existed
+        found[run.ticker] = CompanyNews(
+            ticker=run.ticker, company_name=report.analysis.company_name,
+            run_id=run.id, created_at=_as_utc(run.created_at), news=report.news,
+        )
+    return list(found.values())
 
 
 def _to_saved(run: ResearchRun) -> SavedResearch:

@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router'
 import { api } from '../api/client.js'
 import { useApi } from '../api/useApi.js'
 import { DataStatusBadge, IndustryBadge } from '../components/Badges.jsx'
-import { ArrowRightIcon, ChevronRightIcon, ScaleIcon, ShieldCheckIcon } from '../components/icons.jsx'
+import { ArrowRightIcon, ChevronRightIcon, GlobeIcon, ScaleIcon, ShieldCheckIcon } from '../components/icons.jsx'
 import { ErrorMessage, Loading } from '../components/Status.jsx'
 import { Card } from '../components/ui.jsx'
 import { ROLE, VERDICT } from '../components/analysis/labels.js'
@@ -45,7 +45,7 @@ function Hero({ companies }) {
   const stats = companies ? [
     { value: companies.length, label: 'CSE companies' },
     { value: periods, label: 'reporting periods' },
-    { value: 3, label: 'AI agents per analysis' },
+    { value: 4, label: 'AI agents per analysis' },
   ] : []
 
   return (
@@ -59,9 +59,9 @@ function Hero({ companies }) {
           Evidence-first research on listed companies
         </h1>
         <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600">
-          Python calculates every ratio from the published reports. Three AI agents
-          then debate the numbers, and every claim they make is checked against
-          the figures it cites.
+          Python calculates every ratio from the published reports. AI agents
+          gather recent news, debate the numbers, and every claim they make is
+          checked against the figures and sources it cites.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <a href="#companies"
@@ -90,7 +90,7 @@ function Hero({ companies }) {
   )
 }
 
-// The three agents and the checks around them, at a glance.
+// The agents and the checks around them, at a glance.
 function AgentsCard() {
   const agents = [
     { ...ROLE.bull, text: 'Builds the strongest honest case for the company.' },
@@ -100,6 +100,13 @@ function AgentsCard() {
     <Card className="p-6">
       <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">The research team</p>
       <ul className="mt-4 space-y-4">
+        <li className="flex gap-3">
+          <GlobeIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
+          <div>
+            <p className="text-sm font-semibold text-ink">News Researcher</p>
+            <p className="text-sm text-slate-500">Finds recent company and market news with Google Search, always with a source.</p>
+          </div>
+        </li>
         {agents.map((a) => (
           <li key={a.name} className="flex gap-3">
             <span className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${a.marker}`} />

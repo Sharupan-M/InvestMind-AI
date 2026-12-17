@@ -14,19 +14,25 @@ Flow of run_analyst():
 5. Return an AnalystReport with accepted and rejected points.
 """
 
-from app.agents.evidence import check_case, unsupported_numbers
+from app.agents.evidence import check_case, numbers_in, unsupported_numbers
+from app.agents.news import describe_news
 from app.agents.llm_client import GeminiClient
 from app.schemas.agents import AnalystCase, AnalystReport, AnalystRole
 from app.schemas.financial import FinancialAnalysis, MetricResult
+from app.schemas.news import NewsItem
 
 SHARED_RULES = """\
 You analyse companies listed on the Colombo Stock Exchange (CSE) in Sri Lanka.
 
 Rules you must follow:
-1. Use ONLY the data in the message. Do not use outside knowledge about the
-   company, its share price, news, management or the economy.
-2. Every point must cite at least one metric id, copied exactly from the
-   METRICS list. Only cite metrics that have a value.
+1. Use ONLY the data in the message: the METRICS and, if given, the NEWS.
+   Do not use outside knowledge about the company, its share price,
+   management or the economy.
+2. Every point must cite evidence: metric ids copied exactly from the
+   METRICS list (only metrics that have a value) and/or news ids from the
+   NEWS list (e.g. news:2). Prefer the figures; use news for context, such
+   as a reason behind a change in the figures or an event the figures do
+   not show yet. News is media reporting, not audited data.
 3. Do not write figures in your text. Describe direction and size in words
    ("rose sharply", "below one", "roughly doubled"). The app shows the exact
    cited values next to each point. Period labels may be used.
@@ -63,18 +69,19 @@ real weaknesses in the data, not imagined ones.
 }
 
 
-def run_bull_analyst(analysis: FinancialAnalysis,
-                     llm: GeminiClient | None = None) -> AnalystReport:
-    return run_analyst("bull", analysis, llm)
+def run_bull_analyst(analysis: FinancialAnalysis, llm: GeminiClient | None = None,
+                     news: list[NewsItem] = ()) -> AnalystReport:
+    return run_analyst("bull", analysis, llm, news)
 
 
-def run_bear_analyst(analysis: FinancialAnalysis,
-                     llm: GeminiClient | None = None) -> AnalystReport:
-    return run_analyst("bear", analysis, llm)
+def run_bear_analyst(analysis: FinancialAnalysis, llm: GeminiClient | None = None,
+                     news: list[NewsItem] = ()) -> AnalystReport:
+    return run_analyst("bear", analysis, llm, news)
 
 
 def run_analyst(role: AnalystRole, analysis: FinancialAnalysis,
-                llm: GeminiClient | None = None) -> AnalystReport:
+                llm: GeminiClient | None = None,
+                news: list[NewsItem] = ()) -> AnalystReport:
     """Run one analyst. `llm` lets tests pass a fake instead of Gemini."""
     if not any(m.value is not None for m in analysis.metrics):
         return AnalystReport(
@@ -87,11 +94,11 @@ def run_analyst(role: AnalystRole, analysis: FinancialAnalysis,
     llm = llm or GeminiClient()
     case = llm.generate_structured(
         system_instruction=SHARED_RULES + "\n" + ROLE_INSTRUCTIONS[role],
-        prompt=build_prompt(analysis),
+        prompt=build_prompt(analysis, news),
         response_model=AnalystCase,
     )
 
-    accepted, rejected = check_case(case, analysis)
+    accepted, rejected = check_case(case, analysis, news)
     return AnalystReport(
         role=role,
         ticker=analysis.ticker,
@@ -99,14 +106,15 @@ def run_analyst(role: AnalystRole, analysis: FinancialAnalysis,
         points=accepted,
         rejected_points=rejected,
         caveats=case.caveats,
-        warnings=_text_warnings(case, analysis),
+        warnings=_text_warnings(case, analysis, news),
         model_used=llm.last_model_used,
     )
 
 
-def build_prompt(analysis: FinancialAnalysis) -> str:
-    """The analysts' prompt: the data, then the task."""
-    return describe_analysis(analysis) + "\n\nWrite your case following your rules."
+def build_prompt(analysis: FinancialAnalysis, news: list[NewsItem] = ()) -> str:
+    """The analysts' prompt: the data, the news, then the task."""
+    return (describe_analysis(analysis) + "\n\n" + describe_news(list(news))
+            + "\n\nWrite your case following your rules.")
 
 
 def describe_analysis(analysis: FinancialAnalysis) -> str:
@@ -149,13 +157,15 @@ def format_value(metric: MetricResult) -> str:
     return f"{metric.value:,.0f}"  # amounts, in the unit stated at the top
 
 
-def _text_warnings(case: AnalystCase, analysis: FinancialAnalysis) -> list[str]:
-    """Flag figures in the summary or caveats that match no metric at all."""
+def _text_warnings(case: AnalystCase, analysis: FinancialAnalysis,
+                   news: list[NewsItem] = ()) -> list[str]:
+    """Flag figures in the summary or caveats that match no metric or news item."""
     labels = [p.label for p in analysis.periods]
+    news_numbers = [n for item in news for n in numbers_in(item.text)]
     warnings = []
     for part, text in [("summary", case.summary),
                        *[("caveat", caveat) for caveat in case.caveats]]:
-        for written in unsupported_numbers(text, analysis.metrics, labels):
+        for written in unsupported_numbers(text, analysis.metrics, labels, news_numbers):
             warnings.append(f"The {part} mentions '{written}', "
                             "which matches no calculated metric.")
     return warnings
