@@ -41,7 +41,9 @@ Rules you must follow:
    are not annualised: do not compare them with full-year figures or with
    typical annual returns.
 5. Never give a buy, sell or hold recommendation, a price target or a share
-   price prediction.
+   price prediction: that is left to the Judge's outlook. You may discuss
+   valuation (e.g. the share trading below book value) using the valuation
+   items in the NEWS list, citing them.
 6. If the data is unverified, unaudited, interim or incomplete, say so in
    caveats.
 7. Give at most five points, strongest first. If the data offers little

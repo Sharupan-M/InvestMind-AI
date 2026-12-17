@@ -76,6 +76,9 @@ def decision(**overrides):
                                         evidence_ids=["revenue_growth@FY2024/25"],
                                         favours="bull")],
         open_questions=["Audited results for a third year."],
+        outlook="hold",
+        outlook_reasoning="Hold until audited results confirm the growth; buy only if they do.",
+        before_investing=["Read the audited annual report."],
     )
     data.update(overrides)
     return JudgeDecision(**data)
@@ -142,10 +145,12 @@ def test_prompt_contains_both_cases_and_the_limit(analysis, bull, bear):
     assert "roe@FY2024/25 | Return on equity" in prompt  # the same data table
 
 
-def test_judge_rules_forbid_recommendations(analysis, bull, bear):
+def test_judge_rules_keep_buy_sell_to_the_outlook(analysis, bull, bear):
     llm = FakeLLM(decision())
     run_judge(analysis, bull, bear, llm)
-    assert "Never give a buy, sell or" in llm.calls[0]["system"]
+    rules = llm.calls[0]["system"]
+    assert "free of buy,\n   sell or hold language" in rules
+    assert "Never give a price target" in rules
 
 
 def test_full_workflow_runs_bull_bear_then_judge(monkeypatch, standard_company):
@@ -188,3 +193,29 @@ def test_invented_number_in_finding_headline_is_rejected(analysis, bull, bear):
     report = run_judge(analysis, bull, bear, FakeLLM(decision(key_findings=[bad])))
     assert report.key_findings == []
     assert report.rejected_findings[0].headline == "Revenue up 77%"
+
+
+def test_outlook_is_kept_and_its_buy_sell_language_is_not_flagged(analysis, bull, bear):
+    report = run_judge(analysis, bull, bear, FakeLLM(decision()))
+    assert report.outlook == "hold"
+    assert report.before_investing == ["Read the audited annual report."]
+    assert report.warnings == []  # "buy" in the outlook reasoning is expected
+
+
+def test_buy_language_outside_the_outlook_is_still_flagged(analysis, bull, bear):
+    report = run_judge(analysis, bull, bear, FakeLLM(decision(summary="Investors should buy now.")))
+    assert any("recommendation language" in w for w in report.warnings)
+
+
+def test_no_outlook_without_enough_evidence(analysis, bear):
+    empty_bull = analyst_report(analysis, "bull", [])
+    empty_bear = analyst_report(analysis, "bear", [])
+    report = run_judge(analysis, empty_bull, empty_bear, FakeLLM())
+    assert report.verdict == "insufficient_evidence"
+    assert report.outlook is None
+
+
+def test_invented_number_in_outlook_is_flagged(analysis, bull, bear):
+    report = run_judge(analysis, bull, bear, FakeLLM(decision(
+        outlook_reasoning="Fair value is LKR 95 a share.")))
+    assert any("outlook reasoning" in w and "95" in w for w in report.warnings)

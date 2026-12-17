@@ -24,6 +24,7 @@ logger = logging.getLogger(__name__)
 
 MAX_COMPANY_ITEMS = 6
 MAX_MARKET_ITEMS = 3
+MAX_VALUATION_ITEMS = 4
 MONTHS_BACK = 3
 
 NEWS_RULES = """\
@@ -40,6 +41,11 @@ Rules you must follow:
 4. Write every item on its own line, exactly in this format:
    - [COMPANY] YYYY-MM-DD: sentence
    - [MARKET] YYYY-MM-DD: sentence
+   - [VALUATION] YYYY-MM-DD: sentence
+   [VALUATION] lines give the latest market data for the company's share,
+   one fact per line with its date: share price, price-to-earnings ratio,
+   price-to-book ratio, dividend yield. Copy the figures exactly as your
+   sources give them; leave out any you cannot find.
    Use "undated" instead of the date if you do not know it. Write nothing
    else: no title, no introduction, no summary.
 5. If you find nothing relevant, write: NONE
@@ -47,7 +53,7 @@ Rules you must follow:
 
 # "- [COMPANY] 2026-11-12: Dialog completed ..." (date optional)
 _LINE = re.compile(
-    r"^\s*[-*•]\s*\[(COMPANY|MARKET)\]\s*"
+    r"^\s*[-*•]\s*\[(COMPANY|MARKET|VALUATION)\]\s*"
     r"(?:(\d{4}-\d{2}-\d{2})|undated)?\s*[:\-–]?\s*(.+?)\s*$",
     re.IGNORECASE,
 )
@@ -85,8 +91,9 @@ def build_news_prompt(analysis: FinancialAnalysis, today: date) -> str:
     return (
         f"Today is {today.isoformat()}. Find news from the last {MONTHS_BACK} months about "
         f"{analysis.company_name} (CSE ticker {analysis.ticker}), and about the "
-        f"Colombo Stock Exchange market as a whole. Give at most {MAX_COMPANY_ITEMS} "
-        f"[COMPANY] items and {MAX_MARKET_ITEMS} [MARKET] items, newest first."
+        f"Colombo Stock Exchange market as a whole, and the latest market data for its "
+        f"share. Give at most {MAX_COMPANY_ITEMS} [COMPANY] items, {MAX_MARKET_ITEMS} "
+        f"[MARKET] items and {MAX_VALUATION_ITEMS} [VALUATION] items, newest first."
     )
 
 
@@ -94,7 +101,9 @@ def extract_news_items(result: WebSearchResult) -> list[NewsItem]:
     """News items from the answer text, each with the sources Google
     returned for it. Lines without a source are dropped."""
     items: list[NewsItem] = []
-    counts = {"company": 0, "market": 0}
+    limits = {"company": MAX_COMPANY_ITEMS, "market": MAX_MARKET_ITEMS,
+              "valuation": MAX_VALUATION_ITEMS}
+    counts = dict.fromkeys(limits, 0)
     for line in result.text.splitlines():
         match = _LINE.match(line)
         if not match:
@@ -102,8 +111,7 @@ def extract_news_items(result: WebSearchResult) -> list[NewsItem]:
         scope = match.group(1).lower()
         sentence = match.group(3).strip()
         sources = _sources_for(line, result)
-        limit = MAX_COMPANY_ITEMS if scope == "company" else MAX_MARKET_ITEMS
-        if not sources or not sentence or counts[scope] >= limit:
+        if not sources or not sentence or counts[scope] >= limits[scope]:
             continue
         counts[scope] += 1
         items.append(NewsItem(id=f"news:{len(items) + 1}", scope=scope, text=sentence,
@@ -129,7 +137,9 @@ def describe_news(items: list[NewsItem]) -> str:
     """The news section of the agents' prompts."""
     if not items:
         return "NEWS: none available. Use the figures only."
-    lines = ["NEWS (media reports, not audited; cite by id, e.g. news:1):"]
+    lines = ["NEWS AND MARKET DATA (from the web, not audited and not calculated by "
+             "Python; cite by id, e.g. news:1. Scope 'valuation' = share price and "
+             "valuation data):"]
     for item in items:
         publishers = ", ".join(sorted({s.domain or s.title for s in item.sources}))
         lines.append(f"- {item.id} | {item.scope} | {item.date or 'undated'} | "
