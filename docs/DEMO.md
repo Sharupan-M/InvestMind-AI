@@ -17,8 +17,8 @@ start a new one only if there is time.
 
 - Five CSE companies, including one bank (COMB), which uses bank-specific
   ratios such as cost-to-income and loans-to-deposits.
-- Point at the **Draft · not verified** badge: data quality is shown
-  everywhere, not hidden.
+- Point at the **Verified** badge and the period details (interim,
+  unaudited): data quality is shown everywhere, not hidden.
 
 ## 3. Company page: open COMB (1 minute)
 
@@ -75,12 +75,13 @@ nothing half-finished is saved.
 **How do you know the data is right?**
 Figures are copied by hand with page references. `scripts/check_sources.py`
 reads the PDFs and confirms every figure appears on its stated page; it
-found and fixed wrong page references for COMB. The data stays "draft"
-until checked by a person.
+found and fixed wrong page references for COMB. A company is marked
+"verified" only after that check and a review by a person.
 
-**Why does confidence never go above "medium"?**
-All periods are unaudited interim results and the data is still draft.
-Python caps confidence by data quality, whatever the model says.
+**Why is confidence mostly "medium"?**
+Most periods are unaudited interim results. Python caps confidence by data
+quality, whatever the model says: only Hayleys, which has an audited
+full-year period, can reach "high".
 
 **What would you add next?**
 Annual (audited) reports, more companies, verified data, and a check that
