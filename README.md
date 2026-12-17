@@ -39,6 +39,11 @@ history all work end to end. See the [demo script](docs/DEMO.md) for a
 |---|---|
 | ![Judge verdict with cited evidence](docs/screenshots/analysis.png) | ![Company page on a 390 px wide screen](docs/screenshots/mobile-charts.png) |
 
+**A bank:** COMB is analysed with bank ratios (loan and deposit growth,
+capital ratio, cost to income) instead of the ones used for other companies.
+
+![AI analysis of Commercial Bank of Ceylon with bank-specific evidence](docs/screenshots/analysis-bank.png)
+
 ## Tech stack
 
 - **Backend:** Python, FastAPI, Pydantic, Pandas, SQLAlchemy + SQLite
