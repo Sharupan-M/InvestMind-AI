@@ -45,6 +45,90 @@ history); final polish in progress.
 - **Frontend:** React, Vite, Tailwind CSS, React Router, Recharts
 - **Testing:** Pytest (backend), oxlint (frontend)
 
+## How it works
+
+```mermaid
+flowchart LR
+    PDF["Company reports<br/>(PDF)"] -- "copied by hand,<br/>with page refs" --> JSON["datasets/companies/<br/>TICKER.json"]
+    JSON --> CALC["Python<br/>ratios & growth"]
+    CALC --> BULL["Bull Analyst<br/>(Gemini)"]
+    CALC --> BEAR["Bear Analyst<br/>(Gemini)"]
+    BULL --> CHECK{"Citation check<br/>(Python)"}
+    BEAR --> CHECK
+    CHECK -- "accepted points" --> JUDGE["Judge<br/>(Gemini)"]
+    JUDGE --> RULES{"Judge rules<br/>(Python)"}
+    RULES --> DB[("SQLite<br/>saved runs")]
+    DB --> UI["React app"]
+    CALC --> UI
+```
+
+1. **Data:** figures are copied by hand from each company's published
+   reports into one JSON file per company, with the document, page and any
+   notes on how a figure was read. Pydantic validates every file.
+2. **Metrics:** Python (Pandas) calculates ratios and growth. Every result
+   has an id such as `net_profit_margin@9M Sep 2026` and a status:
+   reported, calculated, missing data or not meaningful.
+3. **Bull and Bear:** each analyst gets the same metrics and must cite metric
+   ids for every point. Python rejects points with unknown ids, missing
+   values or numbers that don't match the cited values.
+4. **Judge:** weighs the accepted points only. Python then caps its
+   confidence according to data quality and flags recommendation language.
+5. **Saved runs:** the whole report is stored as JSON in SQLite, so a run can
+   be reopened exactly as it was produced.
+
+### Project structure
+
+```
+backend/
+  app/
+    routes/      API endpoints (thin: call a service, return the result)
+    services/    company data, metric calculations, saved runs, source check
+    agents/      Bull, Bear, Judge prompts; citation check; Judge rules; Gemini client
+    workflows/   run_research(): Bull -> Bear -> Judge
+    schemas/     Pydantic models for every input and output
+    models/      SQLAlchemy table (research_runs)
+  datasets/companies/   one JSON file per company
+  scripts/       command-line tools (check data, run agents, check sources)
+  tests/         pytest, no real Gemini calls
+frontend/src/
+  pages/         Companies, Company, AI analysis, About
+  components/    charts, tables, report cards
+  api/           fetch wrapper and the useApi hook
+```
+
+## Design decisions
+
+- **Python calculates, the AI interprets.** Language models make arithmetic
+  mistakes and can invent figures. Every number comes from Python, and every
+  number the AI writes is checked against the values it cites.
+- **Reject, don't repair.** A point that fails the citation check is shown
+  as rejected, with the reasons, instead of being silently fixed or hidden.
+- **No buy/sell advice.** The Judge only says which case the data supports
+  better, or that the evidence is insufficient. When there is nothing to
+  judge, Python returns "insufficient evidence" without calling Gemini.
+- **Confidence follows data quality.** Draft, unaudited or part-year data
+  can never give "high" confidence, whatever the model says.
+- **Like with like.** Growth and charts only compare periods of the same
+  length (9 months with 9 months), never a half-year with a full year.
+- **Manual data, cited.** No scraping: every period names its source
+  document and page, and missing figures stay `null` rather than estimated.
+- **Simple on purpose.** One FastAPI app, one SQLite file, agents run one
+  after another. There is no queue, no authentication and no microservices,
+  which suits a single-user research tool.
+- **Bull and Bear in blue and orange**, not green and red, so the colours
+  don't suggest "good" and "bad" or "buy" and "sell".
+
+## Limitations
+
+- Five companies with three or four periods each, mostly unaudited interim
+  results, all still marked `draft` until checked against the reports.
+- An analysis makes three Gemini calls and takes 1-4 minutes; when Google's
+  models are overloaded it can fail, and the app asks you to try again.
+- The citation check compares numbers, not meaning: it catches invented
+  figures, not a misleading interpretation of real ones. It also accepts a
+  number regardless of sign ("fell 3%" for a value of -3).
+- The source checker needs macOS (it reads PDFs with the built-in PDFKit).
+
 ## Backend setup
 
 Requires Python 3.14. Check first with `python3 --version`: macOS's built-in
