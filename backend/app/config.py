@@ -28,7 +28,7 @@ class Settings(BaseSettings):
 
     app_name: str = "InvestMind AI"
 
-    # Optional until Day 3, when the agents start calling Gemini.
+    # Optional: without it the app works, but AI analysis returns 503.
     gemini_api_key: str | None = None
     gemini_model: str | None = None
     # Tried automatically when the main model is overloaded or unavailable.
