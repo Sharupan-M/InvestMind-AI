@@ -41,7 +41,11 @@ export const api = {
   listCompanies: () => request('/companies'),
   getCompany: (t) => request(`/companies/${ticker(t)}`),
   getMetrics: (t) => request(`/companies/${ticker(t)}/metrics`),
-  runResearch: (t) => request(`/companies/${ticker(t)}/research`, { method: 'POST' }),
   listResearch: (t) => request(`/companies/${ticker(t)}/research`),
   getResearch: (id) => request(`/research/${encodeURIComponent(id)}`),
+
+  // Analyses run as background jobs: start one, then follow its progress.
+  startResearchJob: (t) => request(`/companies/${ticker(t)}/research/jobs`, { method: 'POST' }),
+  getResearchJob: (id) => request(`/research/jobs/${encodeURIComponent(id)}`),
+  getCurrentJob: (t) => request(`/companies/${ticker(t)}/research/job`),
 }
