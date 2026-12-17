@@ -2,7 +2,7 @@
 Pydantic schemas for the calculated financial analysis.
 
 Every number the AI agents see is a `MetricResult`. Each one has a unique
-`id` such as "roe@FY2024/25". From Day 4 on, the agents must cite these ids
+`id` such as "roe@FY2024/25". The agents must cite these ids
 as evidence, and Python checks that every cited id really exists.
 """
 

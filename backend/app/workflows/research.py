@@ -3,7 +3,7 @@ The full research workflow for one company:
 
     load data -> calculate metrics -> Bull -> Bear -> Judge
 
-This is the single function the API will call (Day 6). The Bull and Bear
+This is the single function the API calls. The Bull and Bear
 run one after the other, not in parallel, to keep the code simple and to
 stay well within Gemini's rate limits.
 """

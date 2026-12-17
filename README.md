@@ -47,16 +47,18 @@ history); final polish in progress.
 
 ## Backend setup
 
-Requires Python 3.14.
+Requires Python 3.14. Check first with `python3 --version`: macOS's built-in
+`python3` is older (3.9), so install 3.14 from python.org, Homebrew or
+Anaconda if needed, and use that one to create the virtual environment.
 
 ```bash
 # from the project root
-python3 -m venv .venv
+python3 -m venv .venv     # or: python3.14 -m venv .venv
 source .venv/bin/activate
 pip install -r backend/requirements.txt
 
 cd backend
-cp .env.example .env      # then fill in your values
+cp .env.example .env      # then fill in your values (see Gemini setup)
 uvicorn app.main:app --reload
 ```
 
