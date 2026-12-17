@@ -1,9 +1,40 @@
 import { formatCompactAmount } from '../../utils/chartData.js'
-import { formatMetric } from '../../utils/format.js'
+import { formatMetric, formatNewsDate } from '../../utils/format.js'
+import { SourceLinks } from '../news/NewsItems.jsx'
 
-// The Python-calculated metrics a point cites, shown with their real values.
-// The AI wrote the text; these numbers come from the backend, not the AI.
-export default function Evidence({ metrics, amountUnit }) {
+// What a point cites: the Python-calculated metrics, shown with their real
+// values (the AI wrote the text; these numbers come from the backend), and
+// any news items, with links to their sources.
+export default function Evidence({ metrics, news, amountUnit }) {
+  return (
+    <div className="space-y-3">
+      <MetricEvidence metrics={metrics} amountUnit={amountUnit} />
+      <NewsEvidence news={news} />
+    </div>
+  )
+}
+
+function NewsEvidence({ news }) {
+  if (!news?.length) return null
+  return (
+    <div>
+      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+        From the news · media reports, not audited
+      </p>
+      <ul className="mt-1.5 space-y-2" aria-label="News evidence">
+        {news.map((item) => (
+          <li key={item.id} className="rounded-md bg-slate-50 px-3 py-2 ring-1 ring-inset ring-slate-200">
+            <p className="text-xs text-slate-500">{formatNewsDate(item.date)}</p>
+            <p className="text-sm text-slate-700">{item.text}</p>
+            <div className="mt-1"><SourceLinks sources={item.sources} /></div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+function MetricEvidence({ metrics, amountUnit }) {
   if (!metrics?.length) return null
   return (
     <div>

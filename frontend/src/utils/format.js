@@ -41,3 +41,11 @@ const dateTime = new Intl.DateTimeFormat('en-GB', {
 export function formatDateTime(isoDateTime) {
   return dateTime.format(new Date(isoDateTime))
 }
+
+// A news date as reported ("2026-11-12") -> "12 Nov 2026".
+export function formatNewsDate(date) {
+  if (!date) return 'Date not given'
+  const parsed = new Date(`${date}T00:00:00`)
+  if (Number.isNaN(parsed.getTime())) return date
+  return parsed.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+}

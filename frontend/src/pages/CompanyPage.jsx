@@ -7,6 +7,7 @@ import DataQuality from '../components/DataQuality.jsx'
 import { ArrowRightIcon } from '../components/icons.jsx'
 import KeyFigures from '../components/KeyFigures.jsx'
 import MetricsTables from '../components/MetricsTable.jsx'
+import CompanyNews from '../components/news/CompanyNews.jsx'
 import SourcesList from '../components/SourcesList.jsx'
 import { ErrorMessage, Loading } from '../components/Status.jsx'
 import { Breadcrumbs, ButtonLink, Card } from '../components/ui.jsx'
@@ -33,6 +34,7 @@ export default function CompanyPage() {
 const SECTIONS = [
   ['#trends', 'Trends'],
   ['#financials', 'Financials'],
+  ['#news', 'News'],
   ['#sources', 'Sources'],
 ]
 
@@ -44,7 +46,7 @@ function CompanyDetails({ company, analysis }) {
 
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div className="flex items-start gap-4">
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-ink text-sm font-bold text-white">
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-ink text-sm font-bold text-white">
               {company.ticker}
             </span>
             <div>
@@ -92,6 +94,7 @@ function CompanyDetails({ company, analysis }) {
         <ChartsSection analysis={analysis} />
       </Suspense>
       <MetricsTables analysis={analysis} />
+      <CompanyNews ticker={company.ticker} />
       <SourcesList periods={analysis.periods} />
     </div>
   )

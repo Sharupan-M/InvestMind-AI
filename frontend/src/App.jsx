@@ -4,6 +4,7 @@ import AboutPage from './pages/AboutPage.jsx'
 import AnalysisPage from './pages/AnalysisPage.jsx'
 import CompaniesPage from './pages/CompaniesPage.jsx'
 import CompanyPage from './pages/CompanyPage.jsx'
+import NewsPage from './pages/NewsPage.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 
 // Which page to show for each address. Every page is shown inside
@@ -15,6 +16,7 @@ export default function App() {
         <Route index element={<CompaniesPage />} />
         <Route path="companies/:ticker" element={<CompanyPage />} />
         <Route path="companies/:ticker/analysis" element={<AnalysisPage />} />
+        <Route path="news" element={<NewsPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

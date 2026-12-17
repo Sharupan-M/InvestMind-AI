@@ -5,15 +5,15 @@ import { Card } from '../components/ui.jsx'
 const STEPS = [
   {
     title: 'Data collected by hand',
-    text: "Figures are copied from the companies' published financial reports. Every period records its source document and page, whether it was audited, and when it was collected. Nothing is scraped and there is no live market data.",
+    text: "Figures are copied from the companies' published financial reports. Every period records its source document and page, whether it was audited, and when it was collected. Nothing is scraped and there is no live price data.",
   },
   {
     title: 'Python calculates every ratio',
     text: 'Margins, returns, leverage and growth are calculated in Python. Growth only compares periods of the same length, such as nine months with the same nine months a year earlier. When a value cannot be calculated, the app says why instead of guessing.',
   },
   {
-    title: 'Three AI agents interpret',
-    text: 'The Bull Analyst builds the strongest honest case for the company, the Bear Analyst the strongest case against it. Each point is a short headline with the detail and the cited figures behind it.',
+    title: 'AI agents research and interpret',
+    text: 'The News Researcher finds recent company and market news with Google Search; Python keeps only news backed by a real source page. The Bull Analyst then builds the strongest honest case for the company and the Bear Analyst the case against it, citing figures and news.',
   },
   {
     title: 'Python checks, the Judge weighs',
@@ -25,7 +25,8 @@ const PRINCIPLES = [
   ['No buy, sell or hold', 'The Judge never gives investment recommendations, and recommendation-style language is flagged.'],
   ['Confidence follows data quality', 'Unaudited or part-year data can never give "high" confidence, whatever the model says.'],
   ['Like with like', 'Charts and growth compare only periods of the same length. A missing value is shown as "n/a", never as zero.'],
-  ['Nothing hidden', 'Rejected points, data notes and the source of every figure are always shown.'],
+  ['News is labelled', 'News is media reporting, not audited data. Points that use it are marked "News", link to the source, and never raise the confidence.'],
+  ['Nothing hidden', 'Rejected points, data notes and the source of every figure and news item are always shown.'],
 ]
 
 export default function AboutPage() {

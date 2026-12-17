@@ -1,5 +1,7 @@
 import { formatDateTime } from '../../utils/format.js'
 import { DataStatusBadge } from '../Badges.jsx'
+import { NewsList } from '../news/NewsItems.jsx'
+import { Card, CardHeader } from '../ui.jsx'
 import CaseCard from './CaseCard.jsx'
 import { KeyFindings, OpenQuestions, VerdictCard } from './VerdictCard.jsx'
 
@@ -29,11 +31,29 @@ export default function ReportView({ saved }) {
         <CaseCard report={report.bear} amountUnit={amountUnit} />
       </div>
 
+      <NewsUsed news={report.news} />
+
       <OpenQuestions questions={report.judge.open_questions} />
 
       <p className="text-center text-xs text-slate-400">
         The verdict says which case the data supports better. It is not a recommendation to buy, sell or hold.
       </p>
     </div>
+  )
+}
+
+// The news the agents were given for this run, as it was on the day.
+// Runs saved before the News Researcher existed have no news (null).
+function NewsUsed({ news }) {
+  if (!news) return null
+  const found = news.items.length > 0
+  return (
+    <Card>
+      <CardHeader title="News the agents used"
+        description={found
+          ? `Found by the News Researcher with Google Search on ${formatDateTime(news.searched_at)}. Media reports, not audited figures.`
+          : news.note} />
+      {found && <div className="px-6 py-4"><NewsList items={news.items} /></div>}
+    </Card>
   )
 }
