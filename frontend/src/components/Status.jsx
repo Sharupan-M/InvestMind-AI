@@ -41,7 +41,7 @@ export function ErrorMessage({ error, onRetry }) {
 
 export function NotFound({ title = 'Not found', message }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white px-6 py-14 text-center">
+    <div className="rounded-xl border border-slate-200 bg-white px-6 py-14 text-center">
       <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">404</p>
       <h1 className="mt-2 text-xl font-semibold text-ink">{title}</h1>
       {message && <p className="mt-2 text-sm text-slate-600">{message}</p>}
