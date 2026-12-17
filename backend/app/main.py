@@ -38,7 +38,7 @@ app = FastAPI(
     title=settings.app_name,
     description="AI-powered research for Colombo Stock Exchange companies. "
     "Educational use only, not investment advice.",
-    version="0.1.0",
+    version="1.0.0",
 )
 
 # CORS: browsers block a page on one address (React, port 5173) from calling

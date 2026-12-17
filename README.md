@@ -7,8 +7,9 @@ balanced, evidence-based research report.
 
 > Educational project. Not investment advice.
 
-**Status:** working end to end (company data, charts, AI analysis, saved
-history); final polish in progress.
+**Status:** version 1.0: company data, charts, AI analysis and saved
+history all work end to end. See the [demo script](docs/DEMO.md) for a
+5-minute walkthrough.
 
 ## What it does
 
