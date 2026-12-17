@@ -16,7 +16,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.database import init_db
 from app.errors import register_error_handlers
-from app.routes import companies, news, research
+from app.routes import companies, market, news, research
 
 # Show the app's own log lines (e.g. "Gemini ... answered in 12.3s") in the
 # terminal next to uvicorn's request lines.
@@ -54,6 +54,7 @@ register_error_handlers(app)
 app.include_router(companies.router)
 app.include_router(research.router)
 app.include_router(news.router)
+app.include_router(market.router)
 
 
 @app.get("/health", tags=["system"])

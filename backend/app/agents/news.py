@@ -110,7 +110,7 @@ def extract_news_items(result: WebSearchResult) -> list[NewsItem]:
             continue
         scope = match.group(1).lower()
         sentence = match.group(3).strip()
-        sources = _sources_for(line, result)
+        sources = sources_for(line, result)
         if not sources or not sentence or counts[scope] >= limits[scope]:
             continue
         counts[scope] += 1
@@ -119,7 +119,7 @@ def extract_news_items(result: WebSearchResult) -> list[NewsItem]:
     return items
 
 
-def _sources_for(line: str, result: WebSearchResult) -> list[WebSource]:
+def sources_for(line: str, result: WebSearchResult) -> list[WebSource]:
     """The web pages backing any part of this line, without duplicates."""
     found: dict[str, WebSource] = {}
     for support in result.supports:

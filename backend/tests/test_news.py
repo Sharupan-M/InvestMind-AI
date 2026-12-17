@@ -133,3 +133,11 @@ def test_news_numbers_only_count_when_the_news_is_cited(analysis):
     # 18 appears in the news, but this claim does not cite it.
     check = check_claim("Revenue grew 18%.", ["revenue_growth@FY2024/25"], analysis, NEWS)
     assert check.reasons
+
+
+def test_valuation_lines_are_kept_as_valuation_items():
+    lines = ["- [VALUATION] 2026-12-17: The share closed at LKR 19.50.",
+             "- [COMPANY] 2026-12-01: Test Co paid a dividend."]
+    items = extract_news_items(result_for(lines, [[1], [0]]))
+    assert [i.scope for i in items] == ["valuation", "company"]
+    assert items[0].text == "The share closed at LKR 19.50."
