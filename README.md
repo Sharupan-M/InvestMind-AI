@@ -127,7 +127,8 @@ frontend/src/
 ## Limitations
 
 - Five companies with three or four periods each, mostly unaudited interim
-  results, all still marked `draft` until checked against the reports.
+  results. The data is marked `verified` after checking it against the
+  reports, but it was copied by hand and may still contain errors.
 - An analysis makes three Gemini calls and takes 1-4 minutes; when Google's
   models are overloaded it can fail, and the app asks you to try again.
 - The citation check compares numbers, not meaning: it catches invented
