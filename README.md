@@ -1,14 +1,14 @@
 # InvestMind AI
 
 AI-powered research for companies listed on the Colombo Stock Exchange (CSE).
-Three AI agents (a Bull Analyst, a Bear Analyst and a Judge) debate a company's
-financial performance using ratios calculated in Python, then produce a
-balanced, evidence-based research report.
+Four AI agents (a News Researcher, a Bull Analyst, a Bear Analyst and a Judge)
+gather recent news and debate a company's financial performance using ratios
+calculated in Python, then produce a balanced, evidence-based research report.
 
 > Educational project. Not investment advice.
 
-**Status:** version 1.0: company data, charts, AI analysis and saved
-history all work end to end. See the [demo script](docs/DEMO.md) for a
+**Status:** version 1.1: company data, charts, AI analysis with recent
+news, saved history, and light and dark themes all work end to end. See the [demo script](docs/DEMO.md) for a
 5-minute walkthrough.
 
 ## What it does
@@ -22,12 +22,19 @@ history all work end to end. See the [demo script](docs/DEMO.md) for a
   every point must cite the calculated figures it relies on. Python checks
   each citation and rejects points with unknown figures or numbers that don't
   match. A Judge then weighs both cases.
+- **Recent news, with sources:** before the analysts start, a News Researcher
+  asks Gemini to search Google for recent company and market news. Python keeps
+  only news backed by a web page Google returned, the analysts may cite it
+  (`news:2`), and every news item links to its source. News is labelled as
+  media reporting, never as audited data.
 - **No buy/sell advice:** the Judge says which case the data supports better
   (or that the evidence is insufficient), never buy, sell or hold. The app
   caps the Judge's confidence when the data is draft, unaudited or part-year,
   and flags recommendation-style language.
-- **Saved history:** every run is stored in SQLite and can be reopened or
-  shared by link.
+- **Saved history:** every run is stored in SQLite, with the news it used,
+  and can be reopened or shared by link.
+- **Professional interface:** company search (press `/`), a News page, light
+  and dark themes, and live progress while the agents work.
 
 ## Screenshots
 
@@ -63,6 +70,9 @@ capital ratio, cost to income) instead of the ones used for other companies.
 flowchart LR
     PDF["Company reports<br/>(PDF)"] -- "copied by hand,<br/>with page refs" --> JSON["datasets/companies/<br/>TICKER.json"]
     JSON --> CALC["Python<br/>ratios & growth"]
+    WEB["Google Search"] --> NEWS["News Researcher<br/>(Gemini)"]
+    NEWS -- "only items with<br/>a source" --> BULL
+    NEWS --> BEAR
     CALC --> BULL["Bull Analyst<br/>(Gemini)"]
     CALC --> BEAR["Bear Analyst<br/>(Gemini)"]
     BULL --> CHECK{"Citation check<br/>(Python)"}
@@ -80,17 +90,21 @@ flowchart LR
 2. **Metrics:** Python (Pandas) calculates ratios and growth. Every result
    has an id such as `net_profit_margin@9M Sep 2026` and a status:
    reported, calculated, missing data or not meaningful.
-3. **Bull and Bear:** each analyst gets the same metrics and writes each
-   point as a short headline plus detail, citing metric ids. Python rejects
-   points with unknown ids, missing values or numbers that don't match the
-   cited values (in the headline or the detail).
-4. **Judge:** weighs the accepted points only and gives three to five short
+3. **News:** the News Researcher asks Gemini, with Google Search switched
+   on, for recent company and market news, one line per item. Python keeps a
+   line only if Google returned a source page supporting it. If the search
+   fails (quota, outage), the analysis continues with the figures only.
+4. **Bull and Bear:** each analyst gets the same metrics and news and writes
+   each point as a short headline plus detail, citing metric ids and news
+   ids. Python rejects points with unknown ids, missing values or numbers
+   that match neither a cited value nor a number in the cited news.
+5. **Judge:** weighs the accepted points only and gives three to five short
    takeaways. Python then caps its confidence according to data quality and
    flags recommendation language.
-5. **Live progress:** the website starts the analysis as a background job and
-   shows each step (Python, Bull, Bear, Judge) as it happens.
-6. **Saved runs:** the whole report is stored as JSON in SQLite, so a run can
-   be reopened exactly as it was produced.
+6. **Live progress:** the website starts the analysis as a background job and
+   shows each step (Python, News, Bull, Bear, Judge) as it happens.
+7. **Saved runs:** the whole report, including its news, is stored as JSON in
+   SQLite, so a run can be reopened exactly as it was produced.
 
 ### Project structure
 
@@ -99,16 +113,17 @@ backend/
   app/
     routes/      API endpoints (thin: call a service, return the result)
     services/    company data, metric calculations, saved runs, source check
-    agents/      Bull, Bear, Judge prompts; citation check; Judge rules; Gemini client
-    workflows/   run_research(): Bull -> Bear -> Judge
+    agents/      News Researcher, Bull, Bear, Judge; citation check; Judge rules; Gemini client
+    workflows/   run_research(): News -> Bull -> Bear -> Judge
     schemas/     Pydantic models for every input and output
     models/      SQLAlchemy table (research_runs)
   datasets/companies/   one JSON file per company
   scripts/       command-line tools (check data, run agents, check sources)
   tests/         pytest, no real Gemini calls
 frontend/src/
-  pages/         Companies, Company, AI analysis, About
-  components/    charts, tables, report cards
+  pages/         Companies, Company, AI analysis, News, About
+  components/    charts, tables, report cards, news, search, theme button
+  theme.js       light / dark theme
   api/           fetch wrapper and the useApi hook
 ```
 
@@ -128,6 +143,14 @@ frontend/src/
   length (9 months with 9 months), never a half-year with a full year.
 - **Manual data, cited.** No scraping: every period names its source
   document and page, and missing figures stay `null` rather than estimated.
+- **News only with a source, and labelled.** News comes from Gemini's Google
+  Search grounding, not from scraping. A news line without a returned source
+  page is dropped. News points are marked "News", link to their sources, and
+  never affect the confidence cap.
+- **Dark theme by swapping colours, not classes.** The dark theme redefines
+  the colour variables (white, the slate scale, ink, accents) under one
+  `.dark` class, so every component follows without a second set of styles.
+  Chart colours were validated separately for each theme.
 - **Simple on purpose.** One FastAPI app, one SQLite file, agents run one
   after another. There is no queue, no authentication and no microservices,
   which suits a single-user research tool.
@@ -139,11 +162,15 @@ frontend/src/
 - Five companies with three or four periods each, mostly unaudited interim
   results. The data is marked `verified` after checking it against the
   reports, but it was copied by hand and may still contain errors.
-- An analysis makes three Gemini calls and takes 1-4 minutes; when Google's
+- An analysis makes four Gemini calls and takes 2-5 minutes; when Google's
   models are overloaded it can fail, and the app asks you to try again.
 - The citation check compares numbers, not meaning: it catches invented
   figures, not a misleading interpretation of real ones. It also accepts a
   number regardless of sign ("fell 3%" for a value of -3).
+- News summaries are written by the AI. Python checks that each item has a
+  source page, not that the sentence matches the article exactly: open the
+  link to check. Google Search grounding needs Gemini quota; without it, the
+  analysis runs on the figures only and the report says so.
 - The source checker needs macOS (it reads PDFs with the built-in PDFKit).
 
 ## Backend setup
@@ -191,11 +218,13 @@ Other commands: `npm run build` (production build into `frontend/dist`) and
 | GET | `/api/companies/{ticker}` | One company with every reported figure and its source |
 | GET | `/api/companies/{ticker}/metrics` | Ratios and growth calculated by Python, plus missing information |
 | POST | `/api/companies/{ticker}/research/jobs` | Starts an analysis in the background and returns a job at once (202); used by the website |
-| GET | `/api/research/jobs/{job_id}` | Live progress of a job: each step (Python, Bull, Bear, Judge, save) with its status and result |
+| GET | `/api/research/jobs/{job_id}` | Live progress of a job: each step (Python, News, Bull, Bear, Judge, save) with its status and result |
 | GET | `/api/companies/{ticker}/research/job` | The job running for this company right now, or `null` |
-| POST | `/api/companies/{ticker}/research` | Runs Bull, Bear and Judge in one request (three Gemini calls, 1-4 minutes) and saves the result |
+| POST | `/api/companies/{ticker}/research` | Runs News, Bull, Bear and Judge in one request (four Gemini calls, 2-5 minutes) and saves the result |
 | GET | `/api/companies/{ticker}/research` | The company's saved research runs, newest first |
 | GET | `/api/research/{id}` | One saved report, exactly as produced (no AI call) |
+| GET | `/api/companies/{ticker}/news` | The news found by the company's latest analysis, or `null` (no new search) |
+| GET | `/api/news` | Each company's news from its latest analysis (no new search) |
 
 Errors always return `{"detail": "..."}`:
 

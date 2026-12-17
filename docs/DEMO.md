@@ -50,6 +50,12 @@ start a new one only if there is time.
   timeline: Python, Bull, Bear and Judge each report their real result, such
   as "4 points passed the citation check".
 - Saved runs on the left: every run is stored and has its own link (`?run=7`).
+- **News:** the timeline's News Researcher step searches Google for recent
+  news. Points that use news carry a "News" label; open one to see the
+  article links. "News the agents used" lists everything they were given.
+  The **News** page in the header collects the latest news per company.
+- **Theme and search:** the button at the top right switches light / dark;
+  press `/` to search for a company.
 
 ## 5. How it is built (1 minute)
 
