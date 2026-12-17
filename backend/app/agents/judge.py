@@ -59,6 +59,10 @@ Rules you must follow:
    Judge the strength of the evidence, not the number of points.
 8. Interim periods are compared only with the same months of the previous
    year. ROE and ROA for interim periods are not annualised.
+9. Write for a busy reader. Give three to five short takeaways (at most 15
+   words each) that explain the verdict at a glance, and a headline of at
+   most 12 words for every key finding. Longer explanations go in the
+   summary and the finding details.
 """
 
 
@@ -72,6 +76,7 @@ def run_judge(analysis: FinancialAnalysis, bull: AnalystReport, bear: AnalystRep
             verdict="insufficient_evidence",
             confidence="low",
             confidence_explanation=reason,
+            takeaways=[reason],
             summary=f"There is not enough evidence to judge. {reason}",
             bull_assessment=bull.summary,
             bear_assessment=bear.summary,
@@ -88,13 +93,14 @@ def run_judge(analysis: FinancialAnalysis, bull: AnalystReport, bear: AnalystRep
 
     findings, rejected = [], []
     for draft in decision.key_findings:
-        evidence, reasons = check_claim(draft.finding, draft.evidence_ids, analysis)
+        text = f"{draft.headline} {draft.finding}"
+        evidence, reasons = check_claim(text, draft.evidence_ids, analysis)
         if reasons:
-            rejected.append(RejectedPoint(claim=draft.finding,
+            rejected.append(RejectedPoint(headline=draft.headline, claim=draft.finding,
                                           evidence_ids=draft.evidence_ids, reasons=reasons))
         else:
-            findings.append(JudgeFinding(finding=draft.finding, favours=draft.favours,
-                                         evidence=evidence))
+            findings.append(JudgeFinding(headline=draft.headline, finding=draft.finding,
+                                         favours=draft.favours, evidence=evidence))
 
     confidence, adjustments = apply_confidence_cap(decision.confidence, analysis)
 
@@ -104,6 +110,7 @@ def run_judge(analysis: FinancialAnalysis, bull: AnalystReport, bear: AnalystRep
         confidence=confidence,
         confidence_explanation=decision.confidence_explanation,
         confidence_adjustments=adjustments,
+        takeaways=decision.takeaways,
         summary=decision.summary,
         bull_assessment=decision.bull_assessment,
         bear_assessment=decision.bear_assessment,
@@ -137,7 +144,8 @@ def _describe_case(title: str, report: AnalystReport) -> str:
     lines = [f"{title}:", f"Summary: {report.summary}", "Points:"]
     for number, point in enumerate(report.points, start=1):
         ids = ", ".join(m.id for m in point.evidence)
-        lines.append(f"{number}. {point.claim} [evidence: {ids}]")
+        text = f"{point.headline}: {point.claim}" if point.headline else point.claim
+        lines.append(f"{number}. {text} [evidence: {ids}]")
     if not report.points:
         lines.append("(no point passed the citation check)")
     if report.rejected_points:
@@ -154,10 +162,12 @@ def _judge_warnings(decision: JudgeDecision, analysis: FinancialAnalysis) -> lis
     labels = [p.label for p in analysis.periods]
     texts = {
         "summary": decision.summary,
+        **{f"takeaway {n}": t for n, t in enumerate(decision.takeaways, 1)},
         "confidence explanation": decision.confidence_explanation,
         "Bull assessment": decision.bull_assessment,
         "Bear assessment": decision.bear_assessment,
-        **{f"finding {n}": f.finding for n, f in enumerate(decision.key_findings, 1)},
+        **{f"finding {n}": f"{f.headline} {f.finding}"
+           for n, f in enumerate(decision.key_findings, 1)},
         **{f"open question {n}": q for n, q in enumerate(decision.open_questions, 1)},
     }
     warnings = []

@@ -39,13 +39,18 @@ def check_case(
     rejected: list[RejectedPoint] = []
 
     for point in case.points:
-        evidence, reasons = check_claim(point.claim, point.evidence_ids, analysis)
+        # The headline is checked too: a short bullet must not slip in a
+        # figure that the cited metrics do not support.
+        text = f"{point.headline} {point.claim}"
+        evidence, reasons = check_claim(text, point.evidence_ids, analysis)
         if reasons:
             rejected.append(RejectedPoint(
-                claim=point.claim, evidence_ids=point.evidence_ids, reasons=reasons
+                headline=point.headline, claim=point.claim,
+                evidence_ids=point.evidence_ids, reasons=reasons,
             ))
         else:
-            accepted.append(CitedPoint(claim=point.claim, evidence=evidence))
+            accepted.append(CitedPoint(headline=point.headline, claim=point.claim,
+                                       evidence=evidence))
 
     return accepted, rejected
 

@@ -52,3 +52,16 @@ def test_unknown_company_has_empty_history(db):
 def test_missing_run_raises(db):
     with pytest.raises(ResearchRunNotFoundError):
         get_run(db, 999)
+
+
+def test_runs_saved_before_headlines_still_load(research_report):
+    # Older saved JSON has no "headline" or "takeaways" fields.
+    import json
+
+    from app.schemas.research import ResearchReport
+    data = json.loads(research_report.model_dump_json())
+    data["judge"].pop("takeaways")
+    for point in data["bull"]["points"] + data["bear"]["points"]:
+        point.pop("headline")
+    report = ResearchReport.model_validate(data)
+    assert report.judge.takeaways == []

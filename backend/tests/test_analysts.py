@@ -31,7 +31,7 @@ def analysis(standard_company):
 
 def make_case(*points, summary="Summary.", caveats=()):
     return AnalystCase(summary=summary, caveats=list(caveats),
-                       points=[CasePoint(claim=c, evidence_ids=ids) for c, ids in points])
+                       points=[CasePoint(headline="Test point", claim=c, evidence_ids=ids) for c, ids in points])
 
 
 def test_bull_report_keeps_valid_and_rejects_invented_points(analysis):

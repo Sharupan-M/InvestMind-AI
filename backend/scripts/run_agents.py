@@ -25,7 +25,7 @@ def print_report(report: AnalystReport) -> None:
     print(f"\n{report.summary}\n")
 
     for number, point in enumerate(report.points, start=1):
-        print(f"{number}. {point.claim}")
+        print(f"{number}. {point.headline}\n   {point.claim}")
         for metric in point.evidence:
             print(f"     - {metric.label}, {metric.period}: {format_value(metric)}")
 
