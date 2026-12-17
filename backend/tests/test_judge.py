@@ -18,6 +18,7 @@ from app.schemas.agents import (
     JudgeFindingDraft,
 )
 from app.services.financial_service import calculate_metrics
+from app.schemas.news import WebSearchResult
 from app.workflows import research
 
 
@@ -33,6 +34,10 @@ class FakeLLM:
         self.calls.append({"system": system_instruction, "prompt": prompt,
                            "response_model": response_model})
         return self.answers.pop(0)
+
+    def search_web(self, *, system_instruction, prompt):
+        self.calls.append({"system": system_instruction, "prompt": prompt})
+        return WebSearchResult(text="NONE")
 
 
 @pytest.fixture
@@ -154,9 +159,11 @@ def test_full_workflow_runs_bull_bear_then_judge(monkeypatch, standard_company):
     result = research.run_research("TESTCO", llm)
 
     roles = [call["system"] for call in llm.calls]
-    assert "Bull Analyst" in roles[0]
-    assert "Bear Analyst" in roles[1]
-    assert "You are the Judge" in roles[2]
+    assert "News Researcher" in roles[0]
+    assert "Bull Analyst" in roles[1]
+    assert "Bear Analyst" in roles[2]
+    assert "You are the Judge" in roles[3]
+    assert result.news.status == "none"
     assert result.bull.points[0].claim == "Revenue grew."
     assert result.bear.points[0].claim == "Liquidity fell."
     assert result.judge.verdict == "bull_case_stronger"

@@ -13,6 +13,7 @@ from app.database import get_db
 from app.main import app
 from app.routes.companies import get_llm
 from app.schemas.agents import AnalystCase, CasePoint, JudgeDecision, JudgeFindingDraft
+from app.schemas.news import SearchSupport, WebSearchResult, WebSource
 
 client = TestClient(app)
 
@@ -42,6 +43,18 @@ class FakeLLM:
     def generate_structured(self, *, system_instruction, prompt, response_model):
         return self.answers.pop(0)
 
+    def search_web(self, *, system_instruction, prompt):
+        return NEWS_RESULT
+
+
+# One news line, backed by one source page.
+NEWS_LINE = "- [COMPANY] 2026-11-12: Test Company opened a new factory."
+NEWS_RESULT = WebSearchResult(
+    text=NEWS_LINE,
+    sources=[WebSource(title="Factory opens", domain="example.lk", uri="https://example.lk/a")],
+    supports=[SearchSupport(text=NEWS_LINE, source_indices=[0])],
+)
+
 
 class FailingLLM:
     last_model_used = None
@@ -50,6 +63,9 @@ class FailingLLM:
         self.error = error
 
     def generate_structured(self, **kwargs):
+        raise self.error
+
+    def search_web(self, **kwargs):
         raise self.error
 
 
@@ -135,3 +151,13 @@ def test_missing_saved_research_returns_404():
     response = client.get("/api/research/999")
     assert response.status_code == 404
     assert "999" in response.json()["detail"]
+
+
+def test_news_is_saved_with_the_run():
+    use_llm(FakeLLM())
+    run_id = client.post("/api/companies/TESTCO/research").json()["id"]
+    saved = client.get(f"/api/research/{run_id}").json()
+    assert saved["report"]["news"]["status"] == "found"
+    item = saved["report"]["news"]["items"][0]
+    assert item["text"] == "Test Company opened a new factory."
+    assert item["sources"][0]["uri"] == "https://example.lk/a"

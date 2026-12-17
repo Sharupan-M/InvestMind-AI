@@ -19,6 +19,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from app.schemas.financial import MetricResult
+from app.schemas.news import NewsItem
 
 AnalystRole = Literal["bull", "bear"]
 
@@ -38,7 +39,8 @@ class CasePoint(BaseModel):
     )
     evidence_ids: list[str] = Field(
         description="Ids of the metrics that support the claim, copied exactly "
-        "from the METRICS list, e.g. 'roe@9M Sep 2026'."
+        "from the METRICS list, e.g. 'roe@9M Sep 2026'. May also include news "
+        "ids from the NEWS list, e.g. 'news:2'."
     )
 
 
@@ -63,6 +65,7 @@ class CitedPoint(BaseModel):
     headline: str = ""
     claim: str
     evidence: list[MetricResult]  # the real values behind the claim
+    news: list[NewsItem] = []      # cited news items, with their sources
 
 
 class RejectedPoint(BaseModel):
@@ -110,7 +113,7 @@ class JudgeFindingDraft(BaseModel):
     )
     evidence_ids: list[str] = Field(
         description="Ids of the metrics behind the finding, copied exactly from "
-        "the METRICS list."
+        "the METRICS list. May also include news ids, e.g. 'news:2'."
     )
     favours: Favours = Field(description="Which case this finding supports.")
 
@@ -151,6 +154,7 @@ class JudgeFinding(BaseModel):
     finding: str
     favours: Favours
     evidence: list[MetricResult]
+    news: list[NewsItem] = []
 
 
 class JudgeReport(BaseModel):

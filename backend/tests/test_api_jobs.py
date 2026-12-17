@@ -46,12 +46,13 @@ def test_job_runs_every_step_and_saves_the_report():
     job = client.get(f"/api/research/jobs/{job_id}").json()
     assert job["status"] == "done"
     assert job["error"] is None
-    assert [s["key"] for s in job["steps"]] == ["metrics", "bull", "bear", "judge", "save"]
+    assert [s["key"] for s in job["steps"]] == ["metrics", "news", "bull", "bear", "judge", "save"]
     assert all(s["status"] == "done" for s in job["steps"])
     steps = {s["key"]: s for s in job["steps"]}
     assert steps["bull"]["actor"] == "Bull Analyst"
     assert steps["bull"]["detail"] == "1 point passed the citation check"
     assert steps["judge"]["detail"] == "Balanced, medium confidence"
+    assert steps["news"]["detail"] == "Found 1 news item from 1 source"
 
     # The finished report is a normal saved run.
     saved = client.get(f"/api/research/{job['run_id']}").json()
@@ -68,7 +69,8 @@ def test_failed_job_reports_the_step_and_a_clear_message():
     assert "overloaded" in job["error"]
     assert job["run_id"] is None
     status = {s["key"]: s["status"] for s in job["steps"]}
-    assert status == {"metrics": "done", "bull": "failed", "bear": "pending",
+    # The news search failing does not stop the run; the Bull failing does.
+    assert status == {"metrics": "done", "news": "done", "bull": "failed", "bear": "pending",
                       "judge": "pending", "save": "pending"}
     assert client.get("/api/companies/TESTCO/research").json() == []  # nothing saved
 

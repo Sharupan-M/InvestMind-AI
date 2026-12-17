@@ -22,6 +22,7 @@ from google.genai import errors, types
 from pydantic import BaseModel, ValidationError
 
 from app.config import settings
+from app.schemas.news import SearchSupport, WebSearchResult, WebSource
 
 logger = logging.getLogger(__name__)
 
@@ -158,6 +159,25 @@ class GeminiClient:
             ) from error
 
 
+    def search_web(self, *, system_instruction: str, prompt: str) -> WebSearchResult:
+        """Ask Gemini to answer using Google Search ("grounding").
+
+        Returns the answer text together with the web pages Google Search
+        returned and which part of the text each page supports, so the
+        caller can keep only statements that have a real source.
+        """
+        config = types.GenerateContentConfig(
+            system_instruction=system_instruction,
+            temperature=self.temperature,
+            tools=[types.Tool(google_search=types.GoogleSearch())],
+        )
+        response = self._call_with_fallback(prompt, config)
+        if not response.text:
+            raise LLMResponseError(
+                f"Gemini returned no text (finish reason: {_finish_reason(response)})"
+            )
+        return _search_result(response)
+
     def _call_with_fallback(
         self, prompt: str, config: types.GenerateContentConfig
     ) -> types.GenerateContentResponse:
@@ -213,3 +233,31 @@ def _finish_reason(response: types.GenerateContentResponse) -> str:
         return response.candidates[0].finish_reason.name
     except (AttributeError, IndexError, TypeError):
         return "unknown"
+
+
+def _search_result(response: types.GenerateContentResponse) -> WebSearchResult:
+    """Copy what we need out of the SDK's grounding metadata."""
+    try:
+        metadata = response.candidates[0].grounding_metadata
+    except (AttributeError, IndexError, TypeError):
+        metadata = None
+    if metadata is None:
+        return WebSearchResult(text=response.text)
+
+    # Keep one entry per chunk, in order: supports refer to chunks by
+    # position. A chunk that is not a web page gets an empty uri and is
+    # ignored later.
+    sources = [
+        WebSource(title=chunk.web.title or "", domain=chunk.web.domain or "",
+                  uri=chunk.web.uri or "")
+        if chunk.web is not None else WebSource(uri="")
+        for chunk in metadata.grounding_chunks or []
+    ]
+    supports = [
+        SearchSupport(text=support.segment.text or "",
+                      source_indices=list(support.grounding_chunk_indices or []))
+        for support in metadata.grounding_supports or []
+        if support.segment is not None
+    ]
+    return WebSearchResult(text=response.text, sources=sources, supports=supports,
+                           queries=list(metadata.web_search_queries or []))

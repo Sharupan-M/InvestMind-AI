@@ -210,3 +210,38 @@ def test_missing_api_key_is_reported_clearly():
 def test_missing_model_is_reported_clearly():
     with pytest.raises(LLMNotConfiguredError, match="GEMINI_MODEL"):
         GeminiClient(api_key="test-key")
+
+
+# ---- Google Search grounding -------------------------------------------------
+
+def grounded_response(text):
+    web = lambda title, uri: SimpleNamespace(web=SimpleNamespace(title=title, domain="news.lk", uri=uri))
+    metadata = SimpleNamespace(
+        grounding_chunks=[web("A", "https://news.lk/a"), SimpleNamespace(web=None),
+                          web("B", "https://news.lk/b")],
+        grounding_supports=[SimpleNamespace(segment=SimpleNamespace(text="line two"),
+                                            grounding_chunk_indices=[2])],
+        web_search_queries=["test company news"],
+    )
+    candidate = SimpleNamespace(finish_reason=SimpleNamespace(name="STOP"),
+                                grounding_metadata=metadata)
+    return SimpleNamespace(text=text, candidates=[candidate])
+
+
+def test_search_web_turns_on_google_search_and_keeps_sources_in_order():
+    client, fake = make_client({"main-model": grounded_response("line one\nline two")})
+
+    result = client.search_web(system_instruction="Find news.", prompt="Test Co")
+
+    assert fake.calls[0]["config"].tools[0].google_search is not None
+    assert result.queries == ["test company news"]
+    # The non-web chunk keeps its place, so index 2 still points at "B".
+    assert [s.uri for s in result.sources] == ["https://news.lk/a", "", "https://news.lk/b"]
+    assert result.supports[0].source_indices == [2]
+
+
+def test_search_web_without_grounding_returns_text_only():
+    client, _ = make_client({"main-model": fake_response("NONE")})
+    result = client.search_web(system_instruction="Find news.", prompt="Test Co")
+    assert result.text == "NONE"
+    assert result.sources == []
