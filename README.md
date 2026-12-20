@@ -27,10 +27,18 @@ news, saved history, and light and dark themes all work end to end. See the [dem
   only news backed by a web page Google returned, the analysts may cite it
   (`news:2`), and every news item links to its source. News is labelled as
   media reporting, never as audited data.
-- **No buy/sell advice:** the Judge says which case the data supports better
-  (or that the evidence is insufficient), never buy, sell or hold. The app
-  caps the Judge's confidence when the data is draft, unaudited or part-year,
-  and flags recommendation-style language.
+- **Verdict, then a labelled outlook:** the Judge says which case the data
+  supports better (or that the evidence is insufficient), then gives a
+  **Buy / Hold / Sell outlook**: an AI prediction from the saved figures and
+  the day's web search, always shown with its reasoning, checks to make and a
+  not-investment-advice disclaimer. The app caps the Judge's confidence when
+  the data is draft, unaudited or part-year, and flags buy/sell language
+  anywhere outside the outlook.
+- **Market today and market news:** the home page shows the latest ASPI and
+  S&P SL20 levels and the latest CSE news, found with Google Search (at most
+  every 6 hours, plus a Refresh button), each with a source link. The index
+  chart gains one real point per trading day the app finds; nothing is
+  filled in.
 - **Saved history:** every run is stored in SQLite, with the news it used,
   and can be reopened or shared by link.
 - **Professional interface:** company search (press `/`), a News page, light
@@ -134,9 +142,17 @@ frontend/src/
   number the AI writes is checked against the values it cites.
 - **Reject, don't repair.** A point that fails the citation check is shown
   as rejected, with the reasons, instead of being silently fixed or hidden.
-- **No buy/sell advice.** The Judge only says which case the data supports
-  better, or that the evidence is insufficient. When there is nothing to
-  judge, Python returns "insufficient evidence" without calling Gemini.
+- **The outlook is kept in one place.** Buy / Hold / Sell appears only in the
+  Judge's outlook, with a disclaimer; the verdict, findings and analysts stay
+  free of it (Python flags it elsewhere). The prompt asks for "hold" when the
+  data is thin or unaudited. When there is nothing to judge, Python returns
+  "insufficient evidence" and no outlook, without calling Gemini.
+- **Market data from the web is labelled.** Share prices, P/E ratios and
+  index levels come from Google Search with a source, never from Python's
+  calculations, and are marked "Market data".
+- **Drawn illustrations, no copied photos.** News cards show the publisher's
+  logo and a drawn topic illustration; article photos would need scraping
+  and are usually copyrighted.
 - **Confidence follows data quality.** Draft, unaudited or part-year data
   can never give "high" confidence, whatever the model says.
 - **Like with like.** Growth and charts only compare periods of the same
@@ -162,6 +178,10 @@ frontend/src/
 - Five companies with three or four periods each, mostly unaudited interim
   results. The data is marked `verified` after checking it against the
   reports, but it was copied by hand and may still contain errors.
+- The outlook is a prediction from interim, often unaudited figures and a
+  web search; it is not investment advice and can be wrong.
+- Market data and news depend on what Google Search finds and on Gemini quota.
+  When the quota is used up, the app says so and keeps the last saved data.
 - An analysis makes four Gemini calls and takes 2-5 minutes; when Google's
   models are overloaded it can fail, and the app asks you to try again.
 - The citation check compares numbers, not meaning: it catches invented
@@ -225,6 +245,8 @@ Other commands: `npm run build` (production build into `frontend/dist`) and
 | GET | `/api/research/{id}` | One saved report, exactly as produced (no AI call) |
 | GET | `/api/companies/{ticker}/news` | The news found by the company's latest analysis, or `null` (no new search) |
 | GET | `/api/news` | Each company's news from its latest analysis (no new search) |
+| GET | `/api/market` | Latest index levels, market news and index history; starts a background search if the data is over 6 hours old |
+| POST | `/api/market/refresh` | Searches for the latest market data now (202) |
 
 Errors always return `{"detail": "..."}`:
 

@@ -17,14 +17,15 @@ const STEPS = [
   },
   {
     title: 'Python checks, the Judge weighs',
-    text: 'Python rejects any point that cites an unknown figure or quotes a number that does not match. The Judge then weighs only the points that passed and says which case the data supports better, or that the evidence is insufficient.',
+    text: 'Python rejects any point that cites an unknown figure or quotes a number that does not match. The Judge then weighs only the points that passed, says which case the data supports better (or that the evidence is insufficient), and gives a Buy / Hold / Sell outlook with a disclaimer.',
   },
 ]
 
 const PRINCIPLES = [
-  ['No buy, sell or hold', 'The Judge never gives investment recommendations, and recommendation-style language is flagged.'],
+  ['Outlook, clearly labelled', 'Buy / Hold / Sell appears in one place only: the AI outlook, always with its reasoning, checks to make and a not-investment-advice disclaimer. Buy or sell language anywhere else is flagged.'],
   ['Confidence follows data quality', 'Unaudited or part-year data can never give "high" confidence, whatever the model says.'],
   ['Like with like', 'Charts and growth compare only periods of the same length. A missing value is shown as "n/a", never as zero.'],
+  ['Market data from the web is labelled', 'Share prices, P/E ratios and index levels come from Google Search with a source link, never from Python, and are marked "Market data".'],
   ['News is labelled', 'News is media reporting, not audited data. Points that use it are marked "News", link to the source, and never raise the confidence.'],
   ['Nothing hidden', 'Rejected points, data notes and the source of every figure and news item are always shown.'],
 ]
