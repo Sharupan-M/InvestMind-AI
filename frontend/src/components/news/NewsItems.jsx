@@ -52,7 +52,7 @@ export function PublisherLogo({ domain, className = 'h-5 w-5' }) {
 const SCOPE = {
   company: { label: 'Company', className: 'bg-slate-100 text-slate-600' },
   valuation: { label: 'Market data', className: 'bg-amber-50 text-amber-800' },
-  market: { label: 'Market', className: 'bg-indigo-50 text-indigo-700' },
+  market: { label: 'Market', className: 'bg-slate-100 text-slate-600' },
 }
 
 // A list of news items: date, scope, the sentence and its sources.
@@ -64,7 +64,7 @@ export function NewsList({ items, showScope = true }) {
           <p className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
             <time dateTime={item.date ?? undefined}>{formatNewsDate(item.date)}</time>
             {showScope && (
-              <span className={`rounded px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide ${SCOPE[item.scope].className}`}>
+              <span className={`rounded px-1.5 py-px text-[11px] font-medium ${SCOPE[item.scope].className}`}>
                 {SCOPE[item.scope].label}
               </span>
             )}

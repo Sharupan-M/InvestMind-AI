@@ -15,12 +15,12 @@ import { formatCompactAmount } from '../utils/chartData.js'
 
 // Chart colours, one set per theme (validated: contrast >= 3:1 on the card,
 // and inside the lightness band for that theme). One series per chart, so one
-// colour: the brand indigo, kept apart from the Bull blue so a chart never
+// colour: the brand teal, kept apart from the Bull blue so a chart never
 // looks like it takes a side. Text uses the text greys, never the bar colour.
 // Charts draw SVG, which needs real colour values, not CSS classes.
 const COLORS = {
-  light: { bar: '#4f46e5', grid: '#eef2f7', text: '#64748b', label: '#0b1220', cursor: '#f1f5f9' },
-  dark: { bar: '#7c83f6', grid: '#1f2939', text: '#8e9bb0', label: '#f1f5f9', cursor: '#1a2232' },
+  light: { bar: '#0f766e', grid: '#eef2f7', text: '#64748b', label: '#0b1220', cursor: '#f1f5f9' },
+  dark: { bar: '#2a9d8f', grid: '#1f2939', text: '#8e9bb0', label: '#f1f5f9', cursor: '#1a2232' },
 }
 
 // A column chart for ONE metric across comparable periods.

@@ -39,6 +39,6 @@ export function DataStatusBadge({ status }) {
 // Banks are analysed with different ratios, so this is shown clearly.
 export function IndustryBadge({ type }) {
   return type === 'bank'
-    ? <Badge className="bg-indigo-50 text-indigo-700 ring-indigo-600/20">Bank</Badge>
+    ? <Badge className="bg-slate-100 text-slate-700 ring-slate-300">Bank</Badge>
     : <Badge>Company</Badge>
 }

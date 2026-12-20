@@ -16,7 +16,7 @@ export default function Point({ headline, text, evidence, news, amountUnit, mark
               {headlineOf(headline, text)}
               {news?.length > 0 && (
                 // News is labelled, so it is never mistaken for audited figures.
-                <span className="ml-2 inline-flex translate-y-[-1px] items-center rounded bg-indigo-50 px-1.5 py-px align-middle text-[10px] font-semibold uppercase tracking-wide text-indigo-700">
+                <span className="ml-2 inline-flex translate-y-[-1px] items-center rounded bg-slate-100 px-1.5 py-px align-middle text-[11px] font-medium text-slate-600">
                   News
                 </span>
               )}
