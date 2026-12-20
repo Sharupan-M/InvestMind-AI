@@ -21,8 +21,7 @@ export default function NewsPage() {
   return (
     <div className="space-y-8">
       <header className="max-w-3xl">
-        <p className="text-xs font-semibold uppercase tracking-wider text-brand">News</p>
-        <h1 className="mt-2 text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
+        <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
           Colombo Stock Exchange news
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-500">

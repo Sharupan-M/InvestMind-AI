@@ -92,9 +92,8 @@ export default function AnalysisPage() {
             AI research{company.data && <span className="text-slate-400"> · {company.data.name}</span>}
           </h1>
           <p className="mt-2 max-w-3xl text-sm leading-relaxed text-slate-500">
-            A News Researcher gathers recent news, a Bull Analyst and a Bear Analyst argue from
-            the calculated figures and the news, and a Judge weighs both cases. Every point cites
-            what it uses, and Python checks it. Research, not investment advice.
+            A bull and a bear case built from the figures and recent news, weighed by a Judge.
+            Open any point to see what it is based on.
           </p>
         </div>
       </header>
@@ -104,7 +103,7 @@ export default function AnalysisPage() {
           <RunPanel job={activeJob} onRun={runAnalysis}
             startError={startError?.ticker === TICKER ? startError.error : null} />
           <div className="rounded-xl bg-slate-100/70 p-2">
-            <h2 className="px-2 pb-1 pt-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Saved runs</h2>
+            <h2 className="px-2 pb-1 pt-2 text-sm font-semibold text-ink">Saved runs</h2>
             {history.error && <ErrorMessage error={history.error} onRetry={history.reload} />}
             {history.data
               ? <RunHistory runs={history.data} selectedId={selectedId} onSelect={selectRun} />

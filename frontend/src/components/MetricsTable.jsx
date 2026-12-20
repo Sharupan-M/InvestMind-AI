@@ -25,7 +25,7 @@ const GROUPS = [
 export default function MetricsTables({ analysis }) {
   return (
     <section className="space-y-4">
-      <SectionTitle id="financials" eyebrow="Financials" title="Financial figures"
+      <SectionTitle id="financials" title="Financial figures"
         description="Reported figures, and the ratios and growth Python calculated from them." />
       {GROUPS.map((group) => {
         const metrics = analysis.metrics.filter(group.test)

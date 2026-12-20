@@ -20,7 +20,7 @@ export default function MarketToday({ market, error, onRefresh }) {
     <Card className="p-6">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">Market today</p>
+          <h2 className="text-[15px] font-semibold text-ink">Market today</h2>
           <p className="mt-0.5 text-xs text-slate-500">
             {brief ? `Searched ${formatDateTime(brief.searched_at)} with Google Search` : 'Colombo Stock Exchange indices'}
           </p>

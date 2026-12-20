@@ -7,7 +7,7 @@ import { Card, SectionTitle } from './ui.jsx'
 export default function SourcesList({ periods }) {
   return (
     <section className="space-y-4">
-      <SectionTitle id="sources" eyebrow="Sources" title="Where every figure comes from"
+      <SectionTitle id="sources" title="Where every figure comes from"
         description="Check these documents before relying on any number." />
       <Card as="ol" className="divide-y divide-slate-100">
         {[...periods].reverse().map((period) => (

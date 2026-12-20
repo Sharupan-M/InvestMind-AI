@@ -14,7 +14,7 @@ export function VerdictCard({ judge }) {
       <div className="border-b border-slate-100 bg-gradient-to-b from-slate-50/80 to-white px-6 py-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+            <p className="flex items-center gap-2 text-sm font-medium text-slate-500">
               <ScaleIcon className="h-4 w-4 text-ink" /> Judge's verdict
             </p>
             <h2 className="mt-2 text-xl font-semibold tracking-tight text-ink">{VERDICT[judge.verdict].long}</h2>
@@ -98,7 +98,6 @@ export function KeyFindings({ judge, amountUnit }) {
   return (
     <Card className="p-6">
       <h2 className="text-[15px] font-semibold text-ink">Key findings</h2>
-      <p className="mt-0.5 text-sm text-slate-500">Click a finding to see the detail and the figures behind it.</p>
       <ul className="mt-4 divide-y divide-slate-100">
         {judge.key_findings.map((f) => (
           <li key={f.finding} className="py-3 first:pt-0 last:pb-0">
@@ -120,7 +119,6 @@ export function OpenQuestions({ questions }) {
   return (
     <Card className="p-6">
       <h2 className="text-[15px] font-semibold text-ink">Open questions</h2>
-      <p className="mt-0.5 text-sm text-slate-500">Information not in the data that could change this view.</p>
       <ul className="mt-3 space-y-2 text-sm text-slate-700">
         {questions.map((q) => (
           <li key={q} className="flex gap-2.5">

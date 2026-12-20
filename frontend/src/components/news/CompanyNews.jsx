@@ -13,7 +13,7 @@ export default function CompanyNews({ ticker }) {
 
   return (
     <section className="space-y-4">
-      <SectionTitle id="news" eyebrow="Context" title="Latest news"
+      <SectionTitle id="news" title="Latest news"
         description="Found by the News Researcher during the latest AI analysis. Media reports, not audited figures; open the source to read more." />
       <Card className="px-6 py-5">
         {loading && <p className="text-sm text-slate-500">Loading news…</p>}
