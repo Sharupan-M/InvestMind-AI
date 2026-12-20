@@ -28,9 +28,6 @@ export default function Layout() {
             <span className="whitespace-nowrap text-[17px] font-semibold tracking-tight text-ink">
               InvestMind <span className="text-brand">AI</span>
             </span>
-            <span className="hidden rounded border border-slate-200 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500 md:inline">
-              CSE Research
-            </span>
           </Link>
 
           <div className="ml-auto flex items-center gap-2 md:order-last">

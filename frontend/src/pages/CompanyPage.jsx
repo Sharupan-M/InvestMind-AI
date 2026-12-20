@@ -79,7 +79,7 @@ function CompanyDetails({ company, analysis }) {
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1.6fr]">
         <Card className="p-6">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">About</p>
+          <h2 className="text-[15px] font-semibold text-ink">About the company</h2>
           <p className="mt-2 text-sm leading-relaxed text-slate-700">
             {company.overview || (
               <span className="italic text-slate-400">No company overview has been written yet.</span>

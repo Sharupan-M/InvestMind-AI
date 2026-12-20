@@ -12,7 +12,7 @@ export default function ChartsSection({ analysis }) {
 
   return (
     <section>
-      <SectionTitle id="trends" eyebrow="Trends" title="How the key measures moved"
+      <SectionTitle id="trends" title="How the key measures moved"
         description={<>
           Showing the {length} periods, so each bar covers the same length of time.
           {excluded.length > 0 && (

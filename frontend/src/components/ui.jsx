@@ -25,12 +25,11 @@ export function CardHeader({ title, description, action, className = '' }) {
   )
 }
 
-// A page section heading with a small uppercase label above it.
-export function SectionTitle({ eyebrow, title, description, id }) {
+// A page section heading, with an optional line of description.
+export function SectionTitle({ title, description, id }) {
   return (
     <div id={id} className="scroll-mt-24">
-      {eyebrow && <p className="text-xs font-semibold uppercase tracking-wider text-brand">{eyebrow}</p>}
-      <h2 className="mt-1 text-xl font-semibold tracking-tight text-ink">{title}</h2>
+      <h2 className="text-xl font-semibold tracking-tight text-ink">{title}</h2>
       {description && <p className="mt-1 max-w-3xl text-sm text-slate-500">{description}</p>}
     </div>
   )

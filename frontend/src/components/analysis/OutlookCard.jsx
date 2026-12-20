@@ -17,7 +17,7 @@ export default function OutlookCard({ judge }) {
     <Card>
       <div className="flex flex-wrap items-start justify-between gap-4 px-6 pt-5">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">AI outlook · prediction</p>
+          <h2 className="text-sm font-medium text-slate-500">AI outlook <span className="text-slate-400">(a prediction, not advice)</span></h2>
           <p className="mt-2 inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-1.5 text-lg font-semibold text-ink">
             <span className="text-xs text-slate-500" aria-hidden="true">{outlook.arrow}</span>{outlook.label}
           </p>

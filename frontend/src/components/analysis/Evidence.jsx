@@ -18,8 +18,8 @@ function NewsEvidence({ news }) {
   if (!news?.length) return null
   return (
     <div>
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-        From the news · media reports, not audited
+      <p className="text-xs font-medium text-slate-500">
+        From the news <span className="font-normal text-slate-400">(media reports, not audited)</span>
       </p>
       <ul className="mt-1.5 space-y-2" aria-label="News evidence">
         {news.map((item) => (
@@ -38,8 +38,8 @@ function MetricEvidence({ metrics, amountUnit }) {
   if (!metrics?.length) return null
   return (
     <div>
-      <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-        Evidence · calculated by Python
+      <p className="text-xs font-medium text-slate-500">
+        Figures used <span className="font-normal text-slate-400">(calculated by Python)</span>
       </p>
       <ul className="mt-1.5 flex flex-wrap gap-1.5" aria-label="Evidence">
         {metrics.map((m) => (

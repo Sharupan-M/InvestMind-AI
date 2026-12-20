@@ -2,13 +2,13 @@ import { Link, useNavigate } from 'react-router'
 import { api } from '../api/client.js'
 import { useApi } from '../api/useApi.js'
 import { DataStatusBadge, IndustryBadge } from '../components/Badges.jsx'
-import { ArrowRightIcon, ChevronRightIcon, GlobeIcon, ScaleIcon, ShieldCheckIcon } from '../components/icons.jsx'
+import { ArrowRightIcon, ChevronRightIcon } from '../components/icons.jsx'
 import { ErrorMessage, Loading } from '../components/Status.jsx'
 import { Card } from '../components/ui.jsx'
-import { ROLE, VERDICT } from '../components/analysis/labels.js'
+import { VERDICT } from '../components/analysis/labels.js'
 import { formatDateTime } from '../utils/format.js'
 import { useMarket } from '../api/useMarket.js'
-import { MarketIllustration } from '../components/illustrations.jsx'
+import heroImage from '../assets/hero-market.jpg'
 import MarketNews from '../components/market/MarketNews.jsx'
 import MarketToday from '../components/market/MarketToday.jsx'
 
@@ -19,7 +19,7 @@ export default function CompaniesPage() {
 
   return (
     <div className="space-y-10">
-      <Hero companies={companies} />
+      <Hero />
 
       <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:items-start">
         <MarketToday market={market} error={marketError} onRefresh={refresh} />
@@ -39,14 +39,7 @@ export default function CompaniesPage() {
       </section>
 
       <section id="companies" className="scroll-mt-24">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="text-xl font-semibold tracking-tight text-ink">Companies</h2>
-            <p className="mt-1 text-sm text-slate-500">
-              Choose a company to see its figures and the AI research.
-            </p>
-          </div>
-        </div>
+        <h2 className="text-xl font-semibold tracking-tight text-ink">Companies</h2>
 
         <div className="mt-4">
           {loading && <Loading text="Loading companies…" />}
@@ -56,108 +49,45 @@ export default function CompaniesPage() {
           )}
           {companies?.length > 0 && <CompanyTable companies={companies} />}
         </div>
+        <p className="mt-4 text-sm text-slate-500">
+          Each analysis runs a news search, a Bull and a Bear analyst, and a Judge.
+          Python checks every figure they quote.{' '}
+          <Link to="/about" className="font-medium text-slate-700 underline underline-offset-4 hover:text-ink">How it works</Link>
+        </p>
       </section>
-
-      <AgentsCard />
     </div>
   )
 }
 
-function Hero({ companies }) {
-  // Real numbers from the data, not marketing copy.
-  const periods = companies?.reduce((sum, c) => sum + c.period_count, 0)
-  const stats = companies ? [
-    { value: companies.length, label: 'CSE companies' },
-    { value: periods, label: 'reporting periods' },
-    { value: 4, label: 'AI agents per analysis' },
-  ] : []
-
+// The hero sits on a photo. Its colours are fixed (not theme colours), because
+// the photo looks the same in light and dark mode.
+function Hero() {
   return (
-    <section className="grid gap-8 lg:grid-cols-[1.25fr_1fr] lg:items-center">
-      <div>
-        <p className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-600">
-          <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-          Colombo Stock Exchange · AI research
-        </p>
-        <h1 className="mt-4 text-3xl font-semibold tracking-tight text-ink sm:text-4xl">
-          Evidence-first research on listed companies
+    <section className="relative overflow-hidden rounded-xl bg-[#0b1220]">
+      <img src={heroImage} alt="" aria-hidden="true"
+        className="absolute inset-0 h-full w-full object-cover object-right" />
+      {/* Darker on the left, so the text stays readable over the photo. */}
+      <div className="absolute inset-0 bg-gradient-to-r from-[#0b1220] via-[#0b1220]/85 to-[#0b1220]/20" />
+      <div className="relative max-w-2xl px-6 py-14 sm:px-10 sm:py-20">
+        <h1 className="text-3xl font-semibold tracking-tight text-[#ffffff] sm:text-4xl">
+          Research on Colombo Stock Exchange companies
         </h1>
-        <p className="mt-4 max-w-xl text-base leading-relaxed text-slate-600">
-          Python calculates every ratio from the published reports. AI agents
-          gather recent news, debate the numbers, and every claim they make is
-          checked against the figures and sources it cites.
+        <p className="mt-4 max-w-xl text-base leading-relaxed text-[#cbd5e1]">
+          Figures from each company's published reports, ratios worked out in Python,
+          and an AI debate between a bull and a bear case that you can check point by
+          point against the numbers.
         </p>
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-7 flex flex-wrap items-center gap-5">
           <a href="#companies"
-            className="inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-slate-800">
-            Browse companies <ArrowRightIcon className="h-4 w-4" />
+            className="inline-flex items-center gap-2 rounded-lg bg-[#ffffff] px-4 py-2 text-sm font-medium text-[#0b1220] shadow-sm hover:bg-[#e2e8f0]">
+            See the companies <ArrowRightIcon className="h-4 w-4" />
           </a>
-          <Link to="/about"
-            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-ink shadow-sm hover:bg-slate-50">
-            How it works
+          <Link to="/about" className="text-sm font-medium text-[#e2e8f0] underline-offset-4 hover:text-[#ffffff] hover:underline">
+            How the analysis works
           </Link>
         </div>
-        {stats.length > 0 && (
-          <dl className="mt-8 grid max-w-lg grid-cols-3 gap-4 border-t border-slate-200 pt-6">
-            {stats.map((s) => (
-              <div key={s.label}>
-                <dt className="text-xs text-slate-500">{s.label}</dt>
-                <dd className="mt-1 text-2xl font-semibold tabular-nums text-ink">{s.value}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
       </div>
-
-      <MarketIllustration className="hidden w-full max-w-lg justify-self-end drop-shadow-sm lg:block" />
     </section>
-  )
-}
-
-// The agents and the checks around them, at a glance.
-function AgentsCard() {
-  const agents = [
-    { ...ROLE.bull, text: 'Builds the strongest honest case for the company.' },
-    { ...ROLE.bear, text: 'Builds the strongest honest case against it.' },
-  ]
-  return (
-    <Card className="p-6">
-      <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">The research team</p>
-      <ul className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        <li className="flex gap-3">
-          <GlobeIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
-          <div>
-            <p className="text-sm font-semibold text-ink">News Researcher</p>
-            <p className="text-sm text-slate-500">Finds recent company and market news with Google Search, always with a source.</p>
-          </div>
-        </li>
-        {agents.map((a) => (
-          <li key={a.name} className="flex gap-3">
-            <span className={`mt-1 h-2.5 w-2.5 shrink-0 rounded-full ${a.marker}`} />
-            <div>
-              <p className="text-sm font-semibold text-ink">{a.name}</p>
-              <p className="text-sm text-slate-500">{a.text}</p>
-            </div>
-          </li>
-        ))}
-        <li className="flex gap-3">
-          <ScaleIcon className="mt-0.5 h-4 w-4 shrink-0 text-ink" />
-          <div>
-            <p className="text-sm font-semibold text-ink">Judge</p>
-            <p className="text-sm text-slate-500">
-              Weighs both cases, says which the data supports better, and gives a Buy / Hold / Sell outlook with a disclaimer.
-            </p>
-          </div>
-        </li>
-      </ul>
-      <div className="mt-5 flex gap-3 rounded-xl bg-slate-50 p-4">
-        <ShieldCheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-        <p className="text-sm text-slate-600">
-          Python rejects any point that cites an unknown figure or quotes a number
-          that doesn't match the data.
-        </p>
-      </div>
-    </Card>
   )
 }
 

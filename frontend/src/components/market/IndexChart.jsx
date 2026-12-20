@@ -3,11 +3,11 @@ import { useIsDark } from '../../theme.js'
 import { formatNewsDate } from '../../utils/format.js'
 
 // The index level per trading day, one point for every day the app found a
-// sourced closing value. One series, so one colour (the brand indigo,
+// sourced closing value. One series, so one colour (the brand teal,
 // validated per theme); text stays in the text greys.
 const COLORS = {
-  light: { line: '#4f46e5', grid: '#eef2f7', text: '#64748b', dot: '#ffffff' },
-  dark: { line: '#7c83f6', grid: '#1f2939', text: '#8e9bb0', dot: '#111827' },
+  light: { line: '#0f766e', grid: '#eef2f7', text: '#64748b', dot: '#ffffff' },
+  dark: { line: '#2a9d8f', grid: '#1f2939', text: '#8e9bb0', dot: '#111827' },
 }
 const number = (v) => v.toLocaleString('en-US', { maximumFractionDigits: 2 })
 
