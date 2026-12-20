@@ -1,4 +1,3 @@
-import { Card } from '../components/ui.jsx'
 
 // A static page explaining the method. Interviewers and users both ask
 // "where do the numbers come from?", so the answer is part of the app.
@@ -32,41 +31,36 @@ const PRINCIPLES = [
 
 export default function AboutPage() {
   return (
-    <article className="space-y-12">
-      <header className="max-w-2xl">
-        <p className="text-xs font-semibold uppercase tracking-wider text-brand">How it works</p>
-        <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink">
-          From published reports to evidence-checked research
-        </h1>
+    <article className="max-w-3xl space-y-10">
+      <header>
+        <h1 className="text-3xl font-semibold tracking-tight text-ink">How it works</h1>
         <p className="mt-4 text-base leading-relaxed text-slate-600">
-          InvestMind AI separates what computers are good at from what language models
-          are good at: Python does every calculation, the AI only interprets the results,
-          and Python checks the interpretation.
+          The idea is simple: Python does every calculation, the AI only interprets the
+          results, and Python then checks what the AI wrote. Here is what happens, in order.
         </p>
       </header>
 
-      <ol className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <ol className="space-y-6">
         {STEPS.map((step, i) => (
-          <Card as="li" key={step.title} className="p-6">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-ink text-sm font-semibold text-white">
-              {i + 1}
-            </span>
-            <h2 className="mt-4 font-semibold text-ink">{step.title}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">{step.text}</p>
-          </Card>
+          <li key={step.title} className="flex gap-4">
+            <span className="w-6 shrink-0 pt-0.5 text-right text-base font-semibold tabular-nums text-slate-400">{i + 1}.</span>
+            <div>
+              <h2 className="font-semibold text-ink">{step.title}</h2>
+              <p className="mt-1 leading-relaxed text-slate-600">{step.text}</p>
+            </div>
+          </li>
         ))}
       </ol>
 
-      <section>
-        <h2 className="text-xl font-semibold tracking-tight text-ink">Principles</h2>
-        <dl className="mt-4 grid gap-x-8 gap-y-6 md:grid-cols-2">
+      <section className="border-t border-slate-200 pt-8">
+        <h2 className="text-xl font-semibold tracking-tight text-ink">Rules the app follows</h2>
+        <ul className="mt-4 space-y-3">
           {PRINCIPLES.map(([title, text]) => (
-            <div key={title} className="border-l-2 border-brand pl-4">
-              <dt className="font-semibold text-ink">{title}</dt>
-              <dd className="mt-1 text-sm leading-relaxed text-slate-600">{text}</dd>
-            </div>
+            <li key={title} className="leading-relaxed text-slate-600">
+              <strong className="font-semibold text-ink">{title}.</strong> {text}
+            </li>
           ))}
-        </dl>
+        </ul>
       </section>
     </article>
   )
