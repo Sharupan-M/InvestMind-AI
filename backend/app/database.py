@@ -32,7 +32,7 @@ class Base(DeclarativeBase):
 
 def init_db() -> None:
     # Importing the models registers their tables on Base.
-    from app.models import research_run  # noqa: F401
+    from app.models import market_brief, research_run  # noqa: F401
     Base.metadata.create_all(engine)
 
 

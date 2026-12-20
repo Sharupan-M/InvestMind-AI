@@ -16,6 +16,7 @@ from fastapi.responses import JSONResponse
 
 from app.agents.llm_client import (
     LLMNotConfiguredError,
+    LLMQuotaError,
     LLMRequestError,
     LLMResponseError,
 )
@@ -35,6 +36,10 @@ KNOWN_ERRORS: dict[type[Exception], tuple[int, str | None, bool]] = {
     # Gemini problems: the user gets a short message saying what to do.
     LLMNotConfiguredError: (503, "AI analysis is not configured on the server. "
                                  "Set GEMINI_API_KEY and GEMINI_MODEL in backend/.env.", True),
+    # Before LLMRequestError: a quota error is also a request error.
+    LLMQuotaError: (429, "The Gemini API key has reached its usage limit. Free "
+                         "limits reset over time (daily limits at midnight "
+                         "Pacific time); try again later.", True),
     LLMRequestError: (502, "The AI service could not be reached or is "
                            "overloaded. Please try again in a minute.", True),
     LLMResponseError: (502, "The AI service returned an unusable answer. "

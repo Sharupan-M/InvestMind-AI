@@ -76,7 +76,7 @@ def db():
     from sqlalchemy.pool import StaticPool
 
     from app.database import Base
-    from app.models import research_run  # noqa: F401  (registers the table)
+    from app.models import market_brief, research_run  # noqa: F401  (registers the tables)
 
     # StaticPool: every session shares the one in-memory database.
     engine = create_engine("sqlite://", connect_args={"check_same_thread": False},

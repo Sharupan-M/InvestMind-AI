@@ -36,7 +36,8 @@ class FakeLLM:
                 bull_assessment="Fair.", bear_assessment="Fair.",
                 key_findings=[JudgeFindingDraft(headline="Test finding", finding="Revenue grew.", favours="bull",
                                                 evidence_ids=["revenue_growth@FY2024/25"])],
-                open_questions=[],
+                open_questions=[], outlook="hold", outlook_reasoning="Test.",
+                before_investing=["Test check."],
             ),
         ]
 

@@ -245,3 +245,18 @@ def test_search_web_without_grounding_returns_text_only():
     result = client.search_web(system_instruction="Find news.", prompt="Test Co")
     assert result.text == "NONE"
     assert result.sources == []
+
+
+def test_quota_errors_on_every_model_raise_a_quota_error():
+    from app.agents.llm_client import LLMQuotaError
+    client, _ = make_client({"main-model": api_error(429, "quota"),
+                             "backup-model": api_error(429, "quota")}, fallback="backup-model")
+    with pytest.raises(LLMQuotaError):
+        ask(client)
+
+
+def test_quota_error_gives_a_clear_message():
+    from app.agents.llm_client import LLMQuotaError
+    from app.errors import describe_error
+    status, message = describe_error(LLMQuotaError("429"))
+    assert status == 429 and "usage limit" in message

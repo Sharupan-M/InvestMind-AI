@@ -100,6 +100,8 @@ Verdict = Literal[
 ]
 Confidence = Literal["low", "medium", "high"]
 Favours = Literal["bull", "bear", "neither"]
+# The Judge's outlook: an AI prediction, always shown with a disclaimer.
+Outlook = Literal["buy", "hold", "sell"]
 
 
 class JudgeFindingDraft(BaseModel):
@@ -147,6 +149,19 @@ class JudgeDecision(BaseModel):
         description="Information not in the data that would most change the "
         "assessment, e.g. audited full-year results."
     )
+    outlook: Outlook = Field(
+        description="Your outlook on the share, as a prediction only: buy, hold "
+        "or sell, based on the figures, the news and the valuation data."
+    )
+    outlook_reasoning: str = Field(
+        description="Two or three sentences explaining the outlook, naming the "
+        "deciding figures, news or valuation facts in words and the main risk "
+        "that would change it."
+    )
+    before_investing: list[str] = Field(
+        description="Two to four short checks a reader should make before acting "
+        "on the outlook, e.g. 'Read the audited annual report due in June'."
+    )
 
 
 class JudgeFinding(BaseModel):
@@ -172,5 +187,10 @@ class JudgeReport(BaseModel):
     key_findings: list[JudgeFinding]
     rejected_findings: list[RejectedPoint] = []
     open_questions: list[str] = []
+    # The AI outlook; None for runs saved before it existed, and when there
+    # was not enough evidence to judge.
+    outlook: Outlook | None = None
+    outlook_reasoning: str = ""
+    before_investing: list[str] = []
     warnings: list[str] = []
     model_used: str | None = None

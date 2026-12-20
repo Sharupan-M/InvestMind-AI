@@ -44,7 +44,9 @@ class WebSearchResult(BaseModel):
 
 # ---- 2. What the app keeps --------------------------------------------------
 
-NewsScope = Literal["company", "market"]
+# company / market: news events. valuation: market data about the share,
+# e.g. its latest price or P/E, as reported on the web (not by Python).
+NewsScope = Literal["company", "market", "valuation"]
 NewsStatus = Literal[
     "found",        # at least one news item with a source
     "none",         # the search worked but found nothing usable

@@ -46,10 +46,15 @@ Rules you must follow:
    The analysts' claims are arguments, not facts: check each one against
    the metrics and news it cites. News is media reporting, not audited
    data: it can explain the figures but never outweighs them.
-2. Your verdict describes which case the evidence supports better. It is
-   NOT a view on whether anyone should invest. Never give a buy, sell or
-   hold recommendation, a price target, a valuation opinion or a share
-   price prediction, and never tell the reader what to do.
+2. Your verdict describes which case the evidence supports better. Keep
+   the verdict, takeaways, summary, assessments and findings free of buy,
+   sell or hold language and price targets.
+   Separately, give an OUTLOOK (buy, hold or sell) with its reasoning: an
+   AI prediction from the figures, the news and the valuation data, shown
+   to the reader with a disclaimer. Base it on the evidence, not on hope:
+   with interim, unaudited or thin data, or without valuation data, prefer
+   "hold". Never give a price target. Add short checks a reader should make
+   before acting on it.
 3. Choose "insufficient_evidence" when the data is too thin, too short or
    too inconsistent to favour either case. This is a respected answer, not
    a failure. Choose "balanced" when both cases are well supported.
@@ -125,6 +130,9 @@ def run_judge(analysis: FinancialAnalysis, bull: AnalystReport, bear: AnalystRep
         key_findings=findings,
         rejected_findings=rejected,
         open_questions=decision.open_questions,
+        outlook=decision.outlook,
+        outlook_reasoning=decision.outlook_reasoning,
+        before_investing=decision.before_investing,
         warnings=_judge_warnings(decision, analysis, news),
         model_used=llm.last_model_used,
     )
@@ -181,10 +189,15 @@ def _judge_warnings(decision: JudgeDecision, analysis: FinancialAnalysis,
         **{f"finding {n}": f"{f.headline} {f.finding}"
            for n, f in enumerate(decision.key_findings, 1)},
         **{f"open question {n}": q for n, q in enumerate(decision.open_questions, 1)},
+        # The outlook is the one place where buy / hold / sell is expected.
+        "outlook reasoning": decision.outlook_reasoning,
+        **{f"check {n}": c for n, c in enumerate(decision.before_investing, 1)},
     }
+    outlook_parts = {"outlook reasoning", *(f"check {n}" for n in
+                                            range(1, len(decision.before_investing) + 1))}
     warnings = []
     for part, text in texts.items():
-        for phrase in recommendation_phrases(text):
+        for phrase in ([] if part in outlook_parts else recommendation_phrases(text)):
             warnings.append(f"The {part} uses recommendation language: '{phrase}'.")
         if not part.startswith("finding"):
             for written in unsupported_numbers(text, analysis.metrics, labels,

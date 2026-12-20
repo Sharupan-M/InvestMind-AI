@@ -7,14 +7,36 @@ import { ErrorMessage, Loading } from '../components/Status.jsx'
 import { Card } from '../components/ui.jsx'
 import { ROLE, VERDICT } from '../components/analysis/labels.js'
 import { formatDateTime } from '../utils/format.js'
+import { useMarket } from '../api/useMarket.js'
+import { MarketIllustration } from '../components/illustrations.jsx'
+import MarketNews from '../components/market/MarketNews.jsx'
+import MarketToday from '../components/market/MarketToday.jsx'
 
 // Home page: what the product does, then every company in one table.
 export default function CompaniesPage() {
   const { data: companies, error, loading, reload } = useApi(() => api.listCompanies(), [])
+  const { market, error: marketError, refresh } = useMarket()
 
   return (
     <div className="space-y-10">
       <Hero companies={companies} />
+
+      <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:items-start">
+        <MarketToday market={market} error={marketError} onRefresh={refresh} />
+        <div>
+          <div className="flex items-end justify-between gap-3">
+            <h2 className="text-xl font-semibold tracking-tight text-ink">Latest CSE news</h2>
+            <Link to="/news" className="inline-flex items-center gap-1 text-sm font-medium text-brand hover:underline">
+              All news <ArrowRightIcon className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+          <div className="mt-4">
+            {market?.brief?.news.length > 0
+              ? <MarketNews items={market.brief.news} limit={4} />
+              : <p className="text-sm text-slate-500">{market?.refreshing ? 'Searching for the latest news…' : 'No market news yet.'}</p>}
+          </div>
+        </div>
+      </section>
 
       <section id="companies" className="scroll-mt-24">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -35,6 +57,8 @@ export default function CompaniesPage() {
           {companies?.length > 0 && <CompanyTable companies={companies} />}
         </div>
       </section>
+
+      <AgentsCard />
     </div>
   )
 }
@@ -85,7 +109,7 @@ function Hero({ companies }) {
         )}
       </div>
 
-      <AgentsCard />
+      <MarketIllustration className="hidden w-full max-w-lg justify-self-end drop-shadow-sm lg:block" />
     </section>
   )
 }
@@ -99,7 +123,7 @@ function AgentsCard() {
   return (
     <Card className="p-6">
       <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">The research team</p>
-      <ul className="mt-4 space-y-4">
+      <ul className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         <li className="flex gap-3">
           <GlobeIcon className="mt-0.5 h-4 w-4 shrink-0 text-brand" />
           <div>
@@ -121,7 +145,7 @@ function AgentsCard() {
           <div>
             <p className="text-sm font-semibold text-ink">Judge</p>
             <p className="text-sm text-slate-500">
-              Weighs both cases and says which the data supports better. Never buy, sell or hold.
+              Weighs both cases, says which the data supports better, and gives a Buy / Hold / Sell outlook with a disclaimer.
             </p>
           </div>
         </li>
