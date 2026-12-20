@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { formatNewsDate } from '../../utils/format.js'
 import { ExternalLinkIcon } from '../icons.jsx'
 
@@ -20,7 +21,8 @@ export function SourceLinks({ sources }) {
       {links.map((s) => (
         <a key={s.uri} href={s.uri} target="_blank" rel="noopener noreferrer"
           title={s.title || undefined}
-          className="inline-flex items-center gap-1 text-xs font-medium text-brand hover:underline">
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-brand hover:underline">
+          <PublisherLogo domain={s.domain} className="h-3.5 w-3.5" />
           {publisher(s)} <ExternalLinkIcon className="h-3 w-3" />
         </a>
       ))}
@@ -28,8 +30,28 @@ export function SourceLinks({ sources }) {
   )
 }
 
+// The news site's small logo (its favicon, via Google's public favicon
+// service), or its first letter if there is none.
+export function PublisherLogo({ domain, className = 'h-5 w-5' }) {
+  const [failed, setFailed] = useState(false)
+  const name = (domain ?? '').replace(/^www\./, '')
+  if (!name || failed) {
+    return (
+      <span className={`flex shrink-0 items-center justify-center rounded bg-slate-100 text-[10px] font-bold uppercase text-slate-500 ${className}`}>
+        {name.charAt(0) || '?'}
+      </span>
+    )
+  }
+  return (
+    <img src={`https://www.google.com/s2/favicons?domain=${encodeURIComponent(name)}&sz=64`}
+      alt="" loading="lazy" onError={() => setFailed(true)}
+      className={`shrink-0 rounded bg-white object-contain ${className}`} />
+  )
+}
+
 const SCOPE = {
   company: { label: 'Company', className: 'bg-slate-100 text-slate-600' },
+  valuation: { label: 'Market data', className: 'bg-amber-50 text-amber-800' },
   market: { label: 'Market', className: 'bg-indigo-50 text-indigo-700' },
 }
 

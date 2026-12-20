@@ -3,6 +3,7 @@ import { DataStatusBadge } from '../Badges.jsx'
 import { NewsList } from '../news/NewsItems.jsx'
 import { Card, CardHeader } from '../ui.jsx'
 import CaseCard from './CaseCard.jsx'
+import OutlookCard from './OutlookCard.jsx'
 import { KeyFindings, OpenQuestions, VerdictCard } from './VerdictCard.jsx'
 
 // One saved research run: the Judge first, then the two cases it weighed.
@@ -24,6 +25,7 @@ export default function ReportView({ saved }) {
       </p>
 
       <VerdictCard judge={report.judge} />
+      <OutlookCard judge={report.judge} />
       <KeyFindings judge={report.judge} amountUnit={amountUnit} />
 
       <div className="grid gap-6 xl:grid-cols-2">
@@ -36,7 +38,7 @@ export default function ReportView({ saved }) {
       <OpenQuestions questions={report.judge.open_questions} />
 
       <p className="text-center text-xs text-slate-400">
-        The verdict says which case the data supports better. It is not a recommendation to buy, sell or hold.
+        The verdict says which case the data supports better. The outlook is an AI prediction, not investment advice.
       </p>
     </div>
   )
@@ -49,7 +51,7 @@ function NewsUsed({ news }) {
   const found = news.items.length > 0
   return (
     <Card>
-      <CardHeader title="News the agents used"
+      <CardHeader title="News and market data the agents used"
         description={found
           ? `Found by the News Researcher with Google Search on ${formatDateTime(news.searched_at)}. Media reports, not audited figures.`
           : news.note} />
