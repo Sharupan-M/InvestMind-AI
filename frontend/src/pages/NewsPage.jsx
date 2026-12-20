@@ -6,12 +6,17 @@ import { NewsList } from '../components/news/NewsItems.jsx'
 import { ErrorMessage, Loading } from '../components/Status.jsx'
 import { Card, CardHeader } from '../components/ui.jsx'
 import { formatDateTime } from '../utils/format.js'
+import { useMarket } from '../api/useMarket.js'
+import MarketNews from '../components/market/MarketNews.jsx'
+import { RefreshButton } from '../components/market/MarketToday.jsx'
 
-// News across the market: what the News Researcher found during each
-// company's latest analysis. Market-wide items found for several companies
-// are shown once.
+// The News page: the latest market news (searched by the Market Researcher
+// at most every 6 hours), then what the News Researcher found during each
+// company's latest analysis.
 export default function NewsPage() {
   const { data, error, loading, reload } = useApi(() => api.listNews(), [])
+  const { market, error: marketError, refresh } = useMarket()
+  const brief = market?.brief
 
   return (
     <div className="space-y-8">
@@ -21,29 +26,48 @@ export default function NewsPage() {
           Colombo Stock Exchange news
         </h1>
         <p className="mt-2 text-sm leading-relaxed text-slate-500">
-          Recent news found by the News Researcher (Gemini with Google Search) while each
-          analysis ran. Every item links to its source. News is media reporting, not
-          audited data, and can be out of date: run a new analysis for the latest.
+          Found by AI with Google Search. Every item links to its source. News is media
+          reporting, not audited data: open the source before relying on it.
         </p>
       </header>
 
+      <section className="space-y-4">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-semibold tracking-tight text-ink">Latest market news</h2>
+            <p className="mt-1 text-sm text-slate-500">
+              {brief ? `Searched ${formatDateTime(brief.searched_at)}; refreshed automatically every 6 hours.`
+                : 'The Colombo Stock Exchange, listed companies and the economy.'}
+            </p>
+          </div>
+          <RefreshButton refreshing={market?.refreshing} onClick={refresh} />
+        </div>
+        {marketError && <ErrorMessage error={marketError} />}
+        {market?.last_error && <p className="text-sm text-amber-700">Latest refresh failed: {market.last_error}</p>}
+        {brief?.news.length > 0
+          ? <MarketNews items={brief.news} />
+          : market && <p className="text-sm text-slate-500">{market.refreshing ? 'Searching for the latest news…' : 'No market news yet.'}</p>}
+      </section>
+
+      <section className="space-y-4">
+        <div>
+          <h2 className="text-xl font-semibold tracking-tight text-ink">News by company</h2>
+          <p className="mt-1 text-sm text-slate-500">Found by the News Researcher during each company's latest AI analysis.</p>
+        </div>
       {loading && <Loading text="Loading news…" />}
       {error && <ErrorMessage error={error} onRetry={reload} />}
       {data && data.length === 0 && <EmptyNews />}
       {data && data.length > 0 && <NewsBoard entries={data} />}
+      </section>
     </div>
   )
 }
 
 function NewsBoard({ entries }) {
-  const market = uniqueByText(entries.flatMap((e) => e.news.items.filter((i) => i.scope === 'market')))
-    .sort(byDateDesc)
-
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
-      <div className="space-y-6">
+    <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
         {entries.map((entry) => {
-          const items = entry.news.items.filter((i) => i.scope === 'company')
+          const items = entry.news.items.filter((i) => i.scope !== 'market')
           return (
             <Card key={entry.ticker}>
               <CardHeader
@@ -57,22 +81,12 @@ function NewsBoard({ entries }) {
                 } />
               <div className="px-6 py-4">
                 {items.length > 0
-                  ? <NewsList items={items} showScope={false} />
+                  ? <NewsList items={items} />
                   : <p className="text-sm text-slate-500">{entry.news.note ?? 'No company news in this search.'}</p>}
               </div>
             </Card>
           )
         })}
-      </div>
-
-      <Card className="lg:sticky lg:top-24">
-        <CardHeader title="Market" description="The CSE as a whole" />
-        <div className="px-6 py-4">
-          {market.length > 0
-            ? <NewsList items={market} showScope={false} />
-            : <p className="text-sm text-slate-500">No market news in the latest searches.</p>}
-        </div>
-      </Card>
     </div>
   )
 }
@@ -89,19 +103,4 @@ function EmptyNews() {
       <Link to="/" className="mt-4 text-sm font-medium text-brand hover:underline">Choose a company</Link>
     </Card>
   )
-}
-
-function uniqueByText(items) {
-  const seen = new Set()
-  return items.filter((item) => {
-    const key = item.text.toLowerCase()
-    if (seen.has(key)) return false
-    seen.add(key)
-    return true
-  })
-}
-
-// Newest first; undated items last.
-function byDateDesc(a, b) {
-  return (b.date ?? '').localeCompare(a.date ?? '')
 }
