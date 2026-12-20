@@ -48,6 +48,10 @@ export const api = {
   getCompanyNews: (t) => request(`/companies/${ticker(t)}/news`),
   listNews: () => request('/news'),
 
+  // Market view: today's index levels and market news (searched at most every 6 hours).
+  getMarket: () => request('/market'),
+  refreshMarket: () => request('/market/refresh', { method: 'POST' }),
+
   // Analyses run as background jobs: start one, then follow its progress.
   startResearchJob: (t) => request(`/companies/${ticker(t)}/research/jobs`, { method: 'POST' }),
   getResearchJob: (id) => request(`/research/jobs/${encodeURIComponent(id)}`),
